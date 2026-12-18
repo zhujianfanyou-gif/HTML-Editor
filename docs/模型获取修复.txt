@@ -1,0 +1,142 @@
+```python
+with open('pptx_export.py', 'r', encoding='utf-8') as f:
+    py_lines = f.readlines()
+
+for i, line in enumerate(py_lines, 1):
+    if 'def probe_cli_models' in line or 'def _inspect_cli_package' in line or 'cli-models' in line:
+        print(f"L{i}: {line.rstrip()}")
+
+with open('html编排工具-20261209-1630-秒级提取模型与终端同步.html', 'r', encoding='utf-8') as f:
+    html_lines = f.readlines()
+
+for i, line in enumerate(html_lines, 1):
+    if 'async function fetchCliModels' in line or 'function parseCliModelOutput' in line or 'id="cli-console-dialog"' in line:
+        print(f"HTML L{i}: {line.rstrip()}")
+
+
+```
+
+```text
+L1087: def _inspect_cli_package(resolved_bin: str) -> tuple[str, Path | None]:
+L1132: def probe_cli_models(request: dict) -> dict:
+L1366:                 elif origin in origins and request.get("action") == "cli-models":
+HTML L1846: <dialog id="cli-console-dialog" aria-labelledby="cli-console-heading">
+HTML L13144: async function fetchCliModels({ silent = false } = {}) {
+HTML L13183: function parseCliModelOutput(rawText) {
+
+
+```
+
+# Handoff：修复 HTML 页面编排工具「动态获取 CodeBuddy CLI 模型列表」并完成本地服务重启验证
+
+## 1. 任务背景与目标
+
+在 Windows 本地工作目录 `C:\Users\user\Desktop\HTMLPageOrganizer` 下，用户通过「HTML 页面编排工具」的 **CLI 接入控制台** 调度本地已安装的 `codebuddy.CMD`（`CodeBuddy Code v2.190.0`，路径 `C:\Users\user\AppData\Roaming\npm\codebuddy.CMD`）。
+当前在控制台点击 **「获取模型」** 或 **「检测后端连通性」** 时仍提示失败或超时（`signal timed out`），无法自动填充 `codebuddy` 可用的模型下拉列表。
+
+**最终目标**：
+
+1. 排查并修复 `pptx_export.py` 中 `probe_cli_models()` 的模型探测逻辑与进程/文件替换问题，确保调用 `POST /organizer-agent`（`action: "cli-models"`）在 **500ms 内** 返回 HTTP 200 及本机 `codebuddy` 可用的真实模型列表（如 `hy4flash-free`、`hy4std`、`hy4flash`、`minimax-m4`、`deepseek-v4.1-flash`、`glm-5.4`、`glm-5.3`、`glm-5.3-flash`、`glm-5.2`、`space-bunny`、`minimax-m3.1-flash`、`minimax-m2.7` 等）及当前默认模型。
+2. 确保重启后端 Python 服务后，前端最新 HTML 版本生效，并通过真实 HTTP 请求端到端验证通过。
+
+---
+
+## 2. 工作目录与关键文件清单
+
+工作目录：`C:\Users\user\Desktop\HTMLPageOrganizer\`
+
+| 文件 / 路径 | 角色与关键位置 | 说明 |
+| --- | --- | --- |
+| `pptx_export.py` | 本地 HTTP 后端服务（`ThreadingHTTPServer`） | 关键函数：<br>
+
+<br>• `_inspect_cli_package()`（约 L1087）<br>
+
+<br>• `probe_cli_models(request)`（约 L1132）<br>
+
+<br>• `LocalServer.do_POST()` 中 `action == "cli-models"` 路由（约 L1366） |
+| `html编排工具-20261209-1630-秒级提取模型与终端同步.html` | 最新前端单文件应用（734 KB） | 关键位置：<br>
+
+<br>• `#cli-console-dialog`（约 L1846）<br>
+
+<br>• `fetchCliModels()`（约 L13144）<br>
+
+<br>• `parseCliModelOutput()`（约 L13183） |
+| `html-page-organizer_beautified.html` | 默认入口文件名 | `pptx_export.py` 中 `DEFAULT_APP` 指向此文件（若无 `.organizer-app.json`） |
+| `.organizer-app.json` | 激活版本配置文件 | 格式：`{"app": "html编排工具-20261209-1630-秒级提取模型与终端同步.html"}` |
+| `organizer_launcher.py` | 服务启动与版本管理脚本 | 固定端口启动 `pptx_export.py --fixed-service` |
+| `.organizer-cli.log` | CLI 调度日志 | 记录每次 `launch_local_cli` 的命令、参数与退出码 |
+
+---
+
+## 3. 根因分析（请按优先级逐项排查）
+
+1. **高概率原因 1：旧的 Python 后端进程未退出，固定端口仍由旧进程占用**
+* `organizer_launcher.py` 启动 `pptx_export.py --fixed-service` 时绑定固定本地端口。如果只覆盖了文件但未杀掉后台的 `python.exe` / `pythonw.exe` 进程，浏览器请求仍会打到旧进程的 `probe_cli_models()`（旧版会依次阻塞执行 `codebuddy models --json`、`codebuddy models` 等子命令，而 `codebuddy.CMD` 会将未知子命令当作交互式会话挂起，导致 12 秒前端 `AbortSignal.timeout(12000)` 触发 `signal timed out`）。
+* 另需确认用户目录中是否存在未重命名的 `pptx_export_11.py`（下载副本），确保最新代码已覆盖到 `pptx_export.py`。
+
+
+2. **高概率原因 2：CodeBuddy Code v2.190.0 的模型清单存储位置未被当前扫描路径覆盖**
+* 用户在 PowerShell 运行 `codebuddy.cmd` 后输入 `/model` 可见以下模型列表（其中 `hy4flash-free` 带 `✔` 为当前默认模型）：
+* `hy4std`, `hy4flash-free` (✔), `hy4flash`, `minimax-m4`, `deepseek-v4.1-flash`, `glm-5.4`, `glm-5.3`, `glm-5.3-flash`, `glm-5.2`, `space-bunny`, `minimax-m3.1-flash`, `minimax-m2.7`
+
+
+* `probe_cli_models()` 目前仅扫描了 `pkg_dir` 根级 `*.js` / `dist/*.js`（且跳过 `>25MB` 文件）以及 `C:\Users\user\.codebuddy` 浅层 `.json`。
+* `CodeBuddy Code v2.190.0`（位于 `C:\Users\user\AppData\Roaming\npm\node_modules\@tencent-ai\codebuddy-code` 或 `@tencent/codebuddy-code`）可能将模型列表存放在：
+* 安装包内更深层目录（如 `build/`、`chunks/`、`vendor/`）或体积较大的打包 JS 中；
+* `C:\Users\user\.codebuddy\` 下的非 `.json` 缓存/状态文件，或运行中的本地 Web UI 服务端口（终端欢迎页显示 `[http://127.0.0.1:61609](http://127.0.0.1:61609)`）的内部接口中。
+
+
+
+
+
+---
+
+## 4. Antigravity 执行步骤
+
+### 步骤 1：检查文件版本并清理残留服务进程
+
+1. 在 `C:\Users\user\Desktop\HTMLPageOrganizer` 检查 `pptx_export.py` 是否包含 `def _inspect_cli_package`；若目录下有更新的 `pptx_export_*.py`（如 `pptx_export_11.py`），将其覆盖到 `pptx_export.py`。
+2. 确认 `html编排工具-20261209-1630-秒级提取模型与终端同步.html` 存在于工作目录，并将 `.organizer-app.json` 更新为：
+```json
+{"app": "html编排工具-20261209-1630-秒级提取模型与终端同步.html"}
+
+```
+
+
+3. 查找并结束所有正在运行 `pptx_export.py` 或 `organizer_launcher.py` 的残留 `python.exe` / `pythonw.exe` 进程，确保端口完全释放。
+
+### 步骤 2：定位本机 `codebuddy.CMD` 的真实模型数据源
+
+1. 读取 `C:\Users\user\AppData\Roaming\npm\codebuddy.CMD`，定位其实际指向的 npm 包路径（`node_modules\...`）。
+2. 在该 npm 包目录及 `C:\Users\user\.codebuddy`（含 `.codebuddy.json`、`%APPDATA%\CodeBuddy`、`%LOCALAPPDATA%\CodeBuddy`）中搜索字符串 `hy4flash-free` 或 `deepseek-v4.1-flash`，精确定位模型清单与当前选中默认模型所在的文件路径、字段结构或本地 HTTP 接口。
+
+### 步骤 3：增强 `pptx_export.py` 中的 `probe_cli_models()`
+
+1. **严禁**对 `codebuddy.CMD` 调用任何会触发交互式会话的 `subprocess.run`（保持纯文件读取 + 短超时本地 HTTP 探测，总耗时控制在 `0.5s` 以内）。
+2. 根据步骤 2 查到的真实路径/格式，更新 `probe_cli_models()`：
+* 优先从用户配置文件读取当前选中/默认模型（填入 `defaultModel`）及账号动态下发的可用模型列表；
+* 其次从 CLI 安装包真实 bundle 文件中正则提取内置模型注册表（放宽目录深度与单文件大小限制至 60MB，流式/分块匹配 `MODEL_ID_PATTERN`）；
+* 若上述扫描仍为空，提供一组与 `CodeBuddy Code v2.190+` 一致的兜底模型列表（`["hy4flash-free", "hy4std", "hy4flash", "minimax-m4", "deepseek-v4.1-flash", "glm-5.4", "glm-5.3", "glm-5.3-flash", "glm-5.2", "space-bunny", "minimax-m3.1-flash", "minimax-m2.7"]`），确保下拉框始终可用，同时保留前端「手动输入自定义模型名…」与「粘贴 /model 导入」功能。
+
+
+3. 运行 `python -m py_compile pptx_export.py` 确认无语法错误。
+
+### 步骤 4：重启服务并执行端到端接口验证
+
+1. 启动本地服务（执行 `python organizer_launcher.py` 或 `python pptx_export.py --fixed-service --no-browser`）。
+2. 查询 `/organizer-status` 确认服务 `pid` 为新进程且 `activeApp` 指向 `html编排工具-20261209-1630-秒级提取模型与终端同步.html`。
+3. 直接向本地服务发送测试请求：
+```json
+POST http://127.0.0.1:<port>/organizer-agent
+Content-Type: application/json
+Origin: http://127.0.0.1:<port>
+
+{"action": "cli-models", "command": "codebuddy", "cwd": "C:\\Users\\user\\Desktop\\HTMLPageOrganizer"}
+
+```
+
+
+4. **验收标准**：
+* 接口在 **< 1 秒** 内返回 HTTP `200`；
+* 响应 JSON 中 `"ok": true`，`"version"` 包含 `v2.190.0`，`"models"` 数组非空且包含 `hy4flash-free`、`hy4std`、`glm-5.4` 等模型；
+* 通知用户在浏览器刷新页面后，打开 **「审阅 → CLI 控制台」** 点击 **「获取模型」** 即可直接下拉选择模型。

@@ -1,0 +1,1871 @@
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 4v14M11 9h7m-7 4h4M9 21h6"/></svg></span>
+    <div class="quick-actions" role="group" aria-label="快速访问">
+      <button data-action="save-original" title="原文件自动保存（Ctrl+S）">保存</button><button data-action="undo" title="撤销（Ctrl+Z）">撤销</button><button data-action="redo" title="重做（Ctrl+Y）">重做</button>
+    </div>
+    <h1>HTML 页面编排</h1>
+  </div>
+  <div class="mode-toolbar" role="group" aria-label="运行模式与验收进度">
+    <div class="mode-switch" role="group" aria-label="双档模式切换">
+      <button type="button" id="mode-btn-light" data-app-mode="light" aria-pressed="true" title="轻量模式：专注 HTML 直编、样式精修、图表联动、预检与 EditHere 批注">轻量编辑</button>
+      <button type="button" id="mode-btn-workflow" data-app-mode="workflow" aria-pressed="false" title="完整模式：展开五阶段迭代闭环（目标→素材→大纲→模板→逐页输出与评审回流）">完整工作流</button>
+    </div>
+    <div id="qa-progress-pill" class="qa-progress-pill" hidden>
+      <span id="qa-progress-text">已验收 <strong>0 / 0</strong> 页</span>
+      <button type="button" id="qa-next-actionable" title="跳转到下一张尚未验收通过的幻灯片">下一待审页</button>
+    </div>
+  </div>
+</header>
+<section class="global-ribbon" aria-label="功能区">
+    <div id="edit-tools" class="edit-tools ribbon">
+      <div class="ribbon-tabs" role="group" aria-label="工具分类">
+        <button data-tool-tab="file" aria-controls="tools-file" aria-expanded="false">文件</button>
+        <button data-tool-tab="start" aria-controls="tools-start" aria-expanded="true">编辑</button>
+        <button data-tool-tab="media" aria-controls="tools-media" aria-expanded="false">图片与母版</button>
+        <button data-tool-tab="template" aria-controls="tools-template" aria-expanded="false">模板</button>
+        <button data-tool-tab="review" aria-controls="tools-review" aria-expanded="false">审阅与 AI</button>
+        <button data-tool-tab="present" aria-controls="tools-present" aria-expanded="false">放映</button>
+        <output id="object-selection-count" aria-live="polite" hidden></output>
+        <button data-action="finish-text" hidden>完成文字</button>
+        <div class="ribbon-tabs-right">
+          <button type="button" class="strict-clone-toggle strict-clone-tag" data-strict-clone-toggle aria-pressed="true" title="向 AI 发送母版约束、元素位置和可编辑范围"><span class="strict-clone-dot"></span><span data-strict-clone-label>锁定母版</span></button>
+          <button data-action="collapse-tools" aria-label="折叠功能区" title="折叠功能区">折叠功能区</button>
+        </div>
+      </div>
+
+      <!-- 一级页签 1：文件（高频导入导出 + 视图/源码/AI接入收纳） -->
+      <div id="tools-file" class="ribbon-panel" aria-label="文件" hidden>
+        <section class="command-group" aria-label="导入导出"><div class="command-body">
+          <button class="command-large" data-action="append" title="导入文件（Ctrl+O）">导入文件</button>
+          <button class="command-large" data-action="save-as" data-icon="save-original" title="将全部页面另存为可编辑 HTML">另存为</button>
+          <button id="exportMenuButton" data-icon="export" class="command-large" popovertarget="exportMenu">导出 ▾</button>
+          <div id="exportMenu" popover aria-label="导出格式">
+            <button data-action="export">HTML 演示文稿</button>
+            <button data-action="pptx">可编辑 PPTX</button>
+            <button data-p="pdf">PDF 文档</button>
+            <button data-p="long">高清长图</button>
+            <button data-p="zip">逐页 PNG 压缩包</button>
+            <button data-action="export-selection" disabled>导出选中页</button>
+          </div>
+        </div><span class="command-caption">导入导出</span></section>
+
+        <section class="command-group" aria-label="视图与源码"><div class="command-body">
+          <button data-action="single" aria-pressed="true">普通视图</button>
+          <button data-action="gallery" aria-pressed="false">页面浏览</button>
+          <button data-action="source">HTML 源码</button>
+        </div><span class="command-caption">视图</span></section>
+
+        <section class="command-group" aria-label="系统与 AI"><div class="command-body">
+          <button class="command-large" data-action="cli-console" title="统一配置本地 CLI、桌面客户端、模型、MCP 与云端 API">AI 接入中心</button>
+          <details class="ribbon-menu" id="file-more-menu">
+            <summary>更多设置</summary>
+            <div class="ribbon-popover ribbon-popover-grid">
+              <button data-action="api-keys">云端 API 密钥管理</button>
+              <button data-action="shortcut-help">快捷键一览</button>
+            </div>
+          </details>
+        </div><span class="command-caption">设置</span></section>
+      </div>
+
+      <!-- 一级页签 2：编辑（精简高频项，低频格式/排列/剪贴板收进下拉菜单） -->
+      <div id="tools-media" class="ribbon-panel" hidden>
+        <section class="command-group"><div class="command-body">
+          <button class="command-large" data-media="insert" data-icon="add-image">插入图片</button>
+          <button class="command-large" data-media="icons" data-icon="batchGrid">东方蓝图标库</button>
+          <button class="command-large" data-media="size" data-icon="batchSize">批量尺寸</button>
+          <button class="command-large" data-media="layout" data-icon="batchGrid">批量布局</button>
+        </div><span class="command-caption">图片</span></section>
+        <section class="command-group"><div class="command-body">
+          <button class="command-large" data-media="master" data-icon="masterPage">母版管理</button>
+          <button class="command-large" data-media="ppt" data-icon="pptx">识别 PPT 母版</button>
+          <button class="command-large" data-icon="masterPage" id="ribbon-quick-sync-bg" type="button" title="在已有页面上选择母版并保留正文">替换母版</button>
+        </div><span class="command-caption">背景与版式</span></section>
+        <section class="command-group" aria-label="安全区控制"><div class="command-body">
+          <label class="eh-attach-check" style="padding:4px 8px;border:1px solid var(--ui-line);border-radius:7px;background:var(--ui-surface-subtle)" title="替换本地 SVG 底图时，自动隐藏重复目录标题并将封面/目录/章节/正文内容吸附到母版安全区（支持 Ctrl+Z 撤销）">
+            <input type="checkbox" id="ribbon-auto-reflow-bg" checked> 替换底图时自动吸附安全区
+          </label>
+        </div><span class="command-caption">安全区控制</span></section>
+
+      </div>
+      <div id="tools-present" class="ribbon-panel" hidden>
+        <section class="command-group"><div class="command-body">
+          <button class="command-large" data-media="first" data-icon="project">从头放映</button>
+          <button class="command-large" data-media="play" data-icon="project">从当前页放映</button>
+          <button class="command-large" data-media="live" data-icon="edit">放映并修改</button>
+        </div><span class="command-caption">全屏演示</span></section>
+      </div>
+      <div id="tools-start" class="ribbon-panel" aria-label="编辑">
+        <section class="command-group" aria-label="页面"><div class="command-body">
+          <button class="command-large" data-action="blank-page">空白页</button>
+          <button class="command-large" data-action="after">插入页</button>
+          <details class="ribbon-menu" id="slide-ops-menu">
+            <summary>页面管理</summary>
+            <div class="ribbon-popover ribbon-popover-grid">
+              <div class="ribbon-popover-row">
+                <button data-action="up">上移</button>
+                <button data-action="down">下移</button>
+                <button data-action="duplicate">复制页</button>
+                <button class="danger" data-action="remove">删除页</button>
+              </div>
+            </div>
+          </details>
+        </div><span class="command-caption">页面</span></section>
+
+        <section class="command-group" aria-label="核心编辑"><div class="command-body">
+          <button class="command-large" data-action="edit" aria-pressed="false">编辑元素</button>
+          <button class="command-large" data-action="chart-data" aria-pressed="false" title="开启或关闭 ECharts / 表格数据实时联动编辑面板">图表数据</button>
+          <button class="command-large" data-action="add-image">插入图片</button>
+          <button class="command-large" data-action="add-text">文本框</button>
+          <button class="command-large" data-action="add-table" title="插入可编辑表格，支持增删行列、调整尺寸、颜色与边框">插入表格</button>
+        </div><span class="command-caption">内容与对象</span></section>
+
+        <section class="command-group" aria-label="文字与格式刷"><div class="command-body command-stack">
+          <div class="tool-group">
+            <form id="font-tool" class="font-tool"><label for="font-size">字号</label><input id="font-size" type="number" min="1" max="999" step="any" required placeholder="—" title="输入字号后失焦或按回车立即生效"><span>px</span></form>
+            <select id="text-align" aria-label="文字对齐"><option value="" disabled>对齐</option><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option><option value="justify">两端对齐</option></select>
+            <div class="brush-split">
+              <button data-action="format-brush" aria-pressed="false" title="单击刷一次，双击锁定跨页连续刷；拖框可批量刷，Esc 退出">格式刷</button>
+              <details class="ribbon-menu" id="brush-mode-menu">
+                <summary aria-label="格式刷模式" title="选择格式刷模式"></summary>
+                <div class="ribbon-popover brush-mode-popover" role="menu">
+                  <button type="button" data-brush-mode="smart" aria-pressed="true">✓ 智能匹配（按目标类型）</button>
+                  <button type="button" data-brush-mode="text" aria-pressed="false">　 仅刷文字样式（字号/颜色/字体）</button>
+                  <button type="button" data-brush-mode="box" aria-pressed="false">　 仅刷容器外观（背景/边框/圆角）</button>
+                  <button type="button" data-brush-mode="all" aria-pressed="false">　 全部样式覆盖</button>
+                  <p class="brush-menu-tip">双击「格式刷」可锁定并跨页连续使用，拖框可批量刷。</p>
+                </div>
+              </details>
+            </div>
+          </div>
+          <div class="tool-group">
+            <button class="font-glyph" id="text-bold" type="button" title="加粗（Ctrl+B）" aria-label="加粗" aria-pressed="false"><b>B</b></button>
+            <button class="font-glyph" id="text-italic" type="button" title="斜体（Ctrl+I）" aria-label="斜体" aria-pressed="false"><i>I</i></button>
+            <button class="font-glyph" id="text-underline" type="button" title="下划线（Ctrl+U）" aria-label="下划线" aria-pressed="false"><u>U</u></button>
+            <details class="ribbon-menu" id="color-menu">
+              <summary data-icon="color">文字颜色</summary>
+              <div class="ribbon-popover color-popover">
+                <div id="standard-colors" class="color-palette" role="group" aria-label="标准文字颜色"></div>
+                <form id="color-form" class="color-form">
+                  <input id="text-color" type="color" title="自定义文字颜色" aria-label="自定义文字颜色">
+                  <input id="text-color-hex" type="text" aria-label="文字颜色色值" title="输入十六进制色值后按 Enter" value="#000000" pattern="#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})" maxlength="7" required spellcheck="false" autocomplete="off">
+                  <button id="apply-text-color" type="submit">应用颜色</button>
+                </form>
+              </div>
+            </details>
+          </div>
+        </div><span class="command-caption">文字与格式刷</span></section>
+
+        <section class="command-group" aria-label="排列与对齐"><div class="command-body command-stack">
+          <div class="tool-group">
+            <button data-action="group-objects" title="将所选对象组合（Ctrl+G）" aria-keyshortcuts="Control+G">组合</button>
+            <button data-action="ungroup-objects" title="取消组合（Ctrl+Shift+G），或把容器背景拆成独立图层" aria-keyshortcuts="Control+Shift+G">解耦</button>
+            <button data-action="layers" aria-controls="layers" aria-pressed="false">图层</button>
+            <button data-action="guide-tag" aria-pressed="false" title="点击页面放置对齐标签，并生成可吸附的参考线">对齐标签</button>
+            <details class="ribbon-menu" id="arrange-menu">
+              <summary data-icon="guides" title="自定义固定坐标参考线">参考线</summary>
+              <div class="ribbon-popover arrange-popover">
+                <button data-action="guides" aria-controls="guide-panel" aria-expanded="false" hidden>参考线</button>
+                <div id="guide-panel" class="guide-options" aria-label="跨页参考线" style="border-top:0;padding-top:0">
+                  <div class="guide-presets-row">
+                    <span style="font-size:11.5px;color:var(--ui-muted);font-weight:600">快捷参考线：</span>
+                    <button type="button" data-guide-preset="center">＋ 中轴十字线</button>
+                    <button type="button" data-guide-preset="thirds">＋ 三分九宫格</button>
+                    <button type="button" data-guide-preset="margins">＋ 安全边距框</button>
+                    <button type="button" class="danger" data-guide-preset="clear">清空全部</button>
+                  </div>
+                  <form id="guide-form" class="font-tool">
+                    <label for="guide-axis">方向</label><select id="guide-axis"><option value="x">垂直（X）</option><option value="y">水平（Y）</option></select>
+                    <label for="guide-position">位置</label><input id="guide-position" type="number" min="0" max="1280" step="1" value="640" required><span>px</span>
+                    <button type="submit">添加</button>
+                    <label for="guide-label">标签</label><input id="guide-label" type="text" maxlength="24" placeholder="自动编号">
+                    <label><input id="guide-enabled" type="checkbox" checked> 显示并吸附</label>
+                  </form>
+                  <div id="guide-list" class="tool-group" aria-label="点击移除参考线"></div>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div class="tool-group">
+            <select id="align-reference" aria-label="对齐参照"><option value="selection">参照：所选对象</option><option value="page">参照：整张页面</option></select>
+            <select id="align-command" aria-label="对齐方式">
+              <option value="">快速对齐 / 分布</option><option value="left">左对齐</option><option value="center">水平居中</option><option value="right">右对齐</option>
+              <option value="top">顶端对齐</option><option value="middle">垂直居中</option><option value="bottom">底端对齐</option>
+              <option value="distribute-x">水平等距分布</option><option value="distribute-y">垂直等距分布</option>
+            </select>
+            <button data-action="swap-objects" title="互换所选两个对象的位置（Alt+X）">互换位置</button>
+            <button data-action="normalize-scale" title="保留框体宽高，修复旧的非等比文字变形">修复变形</button>
+          </div>
+        </div><span class="command-caption">排列与对齐</span></section>
+
+        <section class="command-group" aria-label="对象与图片"><div class="command-body command-stack">
+          <div class="tool-group">
+            <button data-action="copy-object" title="复制对象（Ctrl+C）">复制</button>
+            <button data-action="paste-object" title="粘贴对象（Ctrl+V）">粘贴</button>
+            <button class="danger" data-action="remove-object" title="删除所选对象（Delete）">删除对象</button>
+          </div>
+          <div class="tool-group">
+            <button data-action="replace-image-file" title="从设备选择新图片">替换选中图片</button>
+            <button data-action="replace-image-clipboard" title="用剪贴板中的图片替换">剪贴板换图</button>
+          </div>
+        </div><span class="command-caption">对象与图片</span></section>
+      </div>
+
+      <!-- 一级页签 3：模板（统一合并原插入/视图/审阅里的全部模板控制与一致性校验能力） -->
+      <div id="tools-template" class="ribbon-panel" aria-label="模板" hidden>
+        <section class="command-group" aria-label="模板管理"><div class="command-body">
+          <button class="command-large" data-action="style-blueprint" title="管理模板、设置页面风格、生成样板和导出模板">页面模板</button>
+          <button class="command-large" data-action="template-styles" title="从当前页面自动识别并提取模板样式">识别页面模板</button>
+        </div><span class="command-caption">模板管理</span></section>
+
+      </div>
+
+      <!-- 一级页签 4：审阅与 AI（聚焦视觉批注、跨页质检与本地/云端 AI 执行） -->
+      <div id="tools-review" class="ribbon-panel" aria-label="审阅与 AI" hidden>
+        <section class="command-group" aria-label="视觉批注"><div class="command-body">
+          <button class="command-large" data-action="review" aria-pressed="false">审阅标注</button>
+          <button class="command-large" data-action="cli-console" title="打开 AI 接入中心：配置本地 CLI、桌面客户端、模型与日志">AI 接入中心</button>
+        </div><small class="eh-credit">视觉批注源自 <a href="https://github.com/Inginnng/EditHere" target="_blank" rel="noopener noreferrer">Inginnng / EditHere ↗</a></small></section>
+
+        <section class="command-group" aria-label="质检与对齐"><div class="command-body">
+          <button class="command-large" data-action="consistency" title="跨页检查标题、图标、字号与对齐基准线">跨页对齐</button>
+          <button class="command-large" data-action="preflight" title="提交/导出前检查全稿数字口径、主题句模式与排版对齐">全稿预检</button>
+        </div><span class="command-caption">质检与对齐</span></section>
+
+        <section class="command-group eh-ribbon-group" aria-label="AI 执行" hidden>
+          <div class="command-body">
+            <label class="eh-executor-picker" title="选择执行端">
+              <span>执行端</span>
+              <select id="eh-executor-select" aria-label="执行端">
+                <option value="codebuddy-cli" selected>CodeBuddy CLI</option>
+                <option value="workbuddy-cli">WorkBuddy CLI</option>
+                <option value="workbuddy-app">WorkBuddy 客户端</option>
+                <option value="codebuddy-app">CodeBuddy 客户端</option>
+                <option value="gemini">Gemini API</option>
+                <option value="deepseek">DeepSeek API</option>
+              </select>
+            </label>
+            <button type="button" id="eh-send-ai-btn" class="primary" title="按当前执行端打包当前页 HTML、批注与附件并自动执行回写">执行修改</button>
+            <button type="button" id="eh-commit-btn" title="将 EditHere 圈选、文字批注与排版移动回写到 PPT 页面">回写批注</button>
+            <button type="button" id="eh-ai-history-btn" title="查看进行中任务与历史修改版本">修改记录</button>
+            <details class="ribbon-menu" id="eh-attach-menu">
+              <summary title="查看或粘贴发给本地 AI 的批注附件（Ctrl+V 也可直接粘贴）">附件 (<span id="eh-files-count">0</span>)</summary>
+              <div class="ribbon-popover eh-attach-popover">
+                <div class="eh-attach-drop" id="eh-attachments" tabindex="0" title="支持直接按 Ctrl+V 粘贴截图/文件，或拖入本机文件">
+                  <div class="eh-attach-head">
+                    <button type="button" id="eh-add-file">添加文件</button>
+                    <button type="button" id="eh-paste-file" title="从系统剪贴板直接粘贴截图或文件">粘贴附件</button>
+                    <span class="eh-attach-meta">Ctrl+V / 拖入 · ≤6 个 8 MiB</span>
+                  </div>
+                  <input type="file" id="eh-file-input" accept=".txt,.md,.csv,.json,.html,.htm,.log,.xml,.pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp" multiple hidden>
+                  <ul id="eh-file-list" class="eh-attach-list"></ul>
+                  <p id="eh-file-error" class="eh-attach-error" role="status"></p>
+                </div>
+              </div>
+            </details>
+
+            <!-- 收纳次级批注策略与快捷意图，避免 4 行拥挤 -->
+            <details class="ribbon-menu" id="eh-options-menu">
+              <summary>批注选项</summary>
+              <div class="ribbon-popover ribbon-popover-grid" style="min-width:340px;right:0;left:auto">
+                <span class="ribbon-popover-label">批注引擎与范围</span>
+                <div class="ribbon-popover-row">
+                  <div class="eh-seg" role="group" aria-label="批注引擎切换">
+                    <button type="button" id="eh-engine-edithere" data-review-engine="edithere" aria-pressed="true">EditHere 视觉</button>
+                    <button type="button" id="eh-engine-dom" data-review-engine="dom" aria-pressed="false" hidden>经典 DOM</button>
+                    <button type="button" id="eh-engine-more" title="显示旧版经典 DOM 批注">更多</button>
+                  </div>
+                  <div class="eh-seg" role="group" aria-label="批注范围模式">
+                    <button type="button" id="eh-scope-single" data-eh-scope="single" aria-pressed="true">单页</button>
+                    <button type="button" id="eh-scope-set" data-eh-scope="set" aria-pressed="false">全稿组图</button>
+                  </div>
+                  <button type="button" id="eh-rerender" title="重新渲染当前页截图">刷新画面</button>
+                </div>
+                <div class="ribbon-popover-divider"></div>
+                <span class="ribbon-popover-label">AI 修改策略</span>
+                <div class="ribbon-popover-row">
+                  <label class="eh-executor-picker">
+                    <span>范围</span>
+                    <select id="eh-intent-scope" aria-label="修改策略">
+                      <option value="semantic-linked" selected>全页语义联动</option>
+                      <option value="strict-region">仅改圈选局部</option>
+                    </select>
+                  </label>
+                  <button type="button" id="eh-cli-console-btn">AI 接入设置</button>
+                  <button type="button" id="eh-executor-keys" hidden>API 密钥</button>
+                </div>
+                <div class="ribbon-popover-row">
+                  <label class="eh-attach-check"><input type="checkbox" id="eh-auto-launch" checked> 自动唤起</label>
+                  <label class="eh-attach-check"><input type="checkbox" id="eh-optimize-prompt" checked> 优化提示词</label>
+                  <label class="eh-attach-check"><input type="checkbox" id="eh-attach-png" checked> 附带标注图</label>
+                </div>
+                <div class="ribbon-popover-divider"></div>
+                <span class="ribbon-popover-label">快捷批注意图</span>
+                <div id="eh-quick-chips" class="eh-ribbon-chips" role="group" aria-label="PPT 快捷批注模板">
+                  <button type="button" class="eh-chip" data-eh-chip="文字精简 30%，保留核心数据与结论">文字精简 30%</button>
+                  <button type="button" class="eh-chip" data-eh-chip="对齐参考线，统一左右边距与基线">对齐参考线</button>
+                  <button type="button" class="eh-chip" data-eh-chip="放大重点数字并突出主题色">放大重点数字</button>
+                  <button type="button" class="eh-chip" data-eh-chip="图表改为折线图并突出趋势变化">改为折线图</button>
+                  <button type="button" class="eh-chip" data-eh-chip="留白不足需重排，增大字号与字间距">重排留白</button>
+                  <button type="button" class="eh-chip" data-eh-chip="统一标题字号与全稿基准线一致">统一标题字号</button>
+                </div>
+              </div>
+            </details>
+            <span id="eh-status" class="eh-ribbon-status" role="status" style="max-width:220px"></span>
+          </div>
+          <span class="command-caption">EditHere 与 AI 执行</span>
+        </section>
+      </div>
+    </div>
+ </section>
+<section id="workflow-bar" class="wf-bar" aria-label="五阶段工作流导航" hidden>
+  <div class="wf-steps" role="tablist" aria-label="制作阶段切换">
+    <button type="button" class="wf-step-btn" data-wf-stage="brief" aria-current="step"><span class="wf-step-num">1</span>明确目标与听众</button>
+    <button type="button" class="wf-step-btn" data-wf-stage="assets"><span class="wf-step-num">2</span>收集素材与口径</button>
+    <button type="button" class="wf-step-btn" data-wf-stage="outline"><span class="wf-step-num">3</span>撰写大纲与版式</button>
+    <button type="button" class="wf-step-btn" data-wf-stage="template"><span class="wf-step-num">4</span>选定风格模板</button>
+    <button type="button" class="wf-step-btn" data-wf-stage="review-loop"><span class="wf-step-num">5</span>逐页输出与评审</button>
+  </div>
+  <div class="wf-bar-actions">
+    <button type="button" id="wf-load-html-preset" class="primary" title="一键载入《HTML技术发展、技术栈与现状、未来》全套五阶段预制指导内容包">载入示范包：HTML演进与未来</button>
+    <button type="button" id="wf-open-kb-btn" title="接入本地提取的知识库目录、JSON 或本地服务接口，检索并引入案例/素材/口径">本地知识库</button>
+    <button type="button" id="wf-quick-audit" title="检查当前页三锚点契约与锁定装饰完整性">契约校验</button>
+    <button type="button" id="wf-quick-approve" title="将当前页标记为已验收通过">✓ 验收当前页</button>
+    <button type="button" id="wf-toggle-s5-dock" aria-pressed="true" title="展开或收起右侧「步骤 5 生产与评审停靠栏」">步骤5停靠栏</button>
+  </div>
+</section>
+<main class="shell" id="main-shell">
+  <aside id="slide-sidebar" aria-label="页面列表"><div><div class="pane-title"><h2>幻灯片</h2><div class="page-list-controls"><span id="count">0 页</span><button data-action="sidebar-thumbs" aria-label="切换缩略图" aria-pressed="true">缩略图</button><button data-action="select-pages" aria-pressed="false" aria-controls="list page-select-tools">多选页</button><button class="sidebar-collapse-btn" data-action="toggle-sidebar" aria-label="隐藏左侧栏" title="隐藏左侧幻灯片栏" aria-pressed="false">◀</button></div></div>
+    <div id="page-select-tools" class="page-select-tools" hidden><button data-action="select-all-pages">全选</button><output id="export-selection-count">已选 0 页</output></div></div><div id="list"></div></aside>
+  <section class="workspace" aria-label="页面预览">
+    <button type="button" id="sidebar-expand-btn" class="sidebar-expand-btn" data-action="toggle-sidebar" aria-label="展开左侧幻灯片栏" title="展开左侧幻灯片栏" hidden>▶<span>幻灯片</span></button>
+    <div id="brush-hud" class="brush-hud" role="status" hidden>
+      <span class="brush-hud-badge" id="brush-hud-mode">智能匹配</span>
+      <span class="brush-hud-swatch" id="brush-hud-swatch"></span>
+      <span class="brush-hud-meta" id="brush-hud-meta"></span>
+      <button type="button" id="brush-hud-cycle">切换模式</button>
+      <button type="button" id="brush-hud-exit">Esc 退出</button>
+    </div>
+    <section id="edithere-workbench" class="eh-workbench" aria-label="EditHere 视觉批注工作台" hidden>
+      <div class="eh-source-line"><small class="eh-credit">视觉批注源自 <a href="https://github.com/Inginnng/EditHere" target="_blank" rel="noopener noreferrer">Inginnng / EditHere ↗</a></small></div>
+      <div id="edithere-stage" class="eh-stage">
+        <iframe id="edithere-frame" title="EditHere 视觉批注画布"></iframe>
+        <div id="eh-loading" class="eh-loading" hidden>
+          <div class="eh-fallback-card">
+            <h3>正在渲染 PPT 高清画面…</h3>
+            <p id="eh-loading-text">正在调用本机渲染服务生成 1280×720 截图并载入 EditHere。</p>
+          </div>
+        </div>
+        <div id="eh-fallback" class="eh-fallback" hidden>
+          <div class="eh-fallback-card">
+            <h3>EditHere 视觉批注暂不可用</h3>
+            <p id="eh-fallback-reason">未检测到本机 EditHere 服务（/vendor/edithere/EditHere.html）或截图服务（/render-page-png）。您可以回退至经典 DOM 批注继续工作。</p>
+            <div class="eh-fallback-actions">
+              <button type="button" id="eh-retry-btn">重试连接</button>
+              <button type="button" id="eh-fallback-dom-btn" class="primary">切换至经典 DOM 批注</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+    <div class="view" id="view"></div>
+    <aside id="review-panel" class="review-panel" aria-label="批注" hidden>
+      <div class="review-engine-switch"><span>当前：经典 DOM 批注</span><button type="button" data-review-engine="edithere">切换 EditHere 视觉批注</button></div>
+      <div class="pane-title"><h2>修改批注</h2><div class="review-heading-actions"><button data-action="review-ai">AI 修改</button><button data-action="master-settings">母版设置</button><button data-action="review-report">导出修改意见</button></div></div>
+      <div class="review-tools" role="group" aria-label="标注工具">
+        <button data-review-tool="element" aria-pressed="true" title="点击元素定位，按住 Alt 选父级">选元素</button>
+        <button data-review-tool="point" aria-pressed="false">打点</button><button data-review-tool="region" aria-pressed="false">画区域</button><button data-review-tool="arrow" aria-pressed="false">画箭头</button>
+        <button data-review-tool="measure" aria-pressed="false" title="测量位置和宽高，按住 Alt 选择父级">测量控件</button>
+        <button data-review-tool="ruler" aria-pressed="false" title="拖动测量两点距离，按住 Shift 锁定横向或纵向">测量距离</button>
+      </div>
+      <form id="review-measure" class="review-form" hidden>
+        <p id="measure-result" class="review-location" aria-live="polite"></p>
+        <fieldset id="measure-size" disabled>
+          <div class="measure-inputs">
+            <label for="measure-width">目标宽度（px）</label><input id="measure-width" type="number" min="0.1" max="10000" step="0.1">
+            <label for="measure-height">目标高度（px）</label><input id="measure-height" type="number" min="0.1" max="10000" step="0.1">
+          </div>
+          <button type="submit">应用尺寸</button>
+        </fieldset>
+      </form>
+      <form id="review-form" class="review-form">
+        <p id="review-location" class="review-location" aria-live="polite">在画布上标出要修改的位置。</p>
+        <p id="review-selector" class="review-location" hidden></p>
+        <fieldset disabled>
+          <div class="review-fields">
+            <label>类型<select id="review-category"><option>内容</option><option>版式</option><option>文字</option><option>图表</option><option>图片</option><option>其他</option></select></label>
+            <label>优先级<select id="review-priority"><option>一般</option><option>高</option><option>低</option></select></label>
+            <label>状态<select id="review-status"><option value="open">待处理</option><option value="done">已处理</option></select></label>
+          </div>
+          <label>问题描述<textarea id="review-issue" rows="2" required maxlength="2000"></textarea></label>
+          <label>建议改法<textarea id="review-proposal" rows="3" maxlength="4000"></textarea></label>
+          <label>验收要求（可选）<textarea id="review-acceptance" rows="2" maxlength="2000"></textarea></label>
+          <div class="review-attach-box" id="review-attach-box" title="支持 Ctrl+V 粘贴截图或拖入文件作为本条批注附件">
+            <div class="review-attach-head">
+              <strong>批注附件</strong>
+              <button type="button" id="review-add-attach">添加文件</button>
+              <button type="button" id="review-paste-attach">粘贴图片</button>
+              <span style="color:var(--ui-muted)">Ctrl+V 可直接粘贴</span>
+            </div>
+            <input type="file" id="review-attach-input" accept=".txt,.md,.csv,.json,.html,.htm,.log,.xml,.pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp" multiple hidden>
+            <div id="review-attach-list" class="eh-note-att-bar" style="margin-top:0;padding-top:0;border-top:0"></div>
+          </div>
+          <div class="review-form-actions"><button type="submit" class="primary">保存批注</button><button type="button" data-action="review-cancel">取消</button><button type="button" data-action="review-delete" class="danger" hidden>删除批注</button></div>
+        </fieldset>
+      </form>
+      <div id="review-ai-actions" class="review-ai-actions" hidden>
+        <button data-action="review-check-all" type="button">全选本页批注</button>
+        <button data-action="review-send-ai" type="button" class="primary" disabled>发送所选批注给 AI</button>
+      </div>
+      <div id="review-list" class="review-note-list" aria-label="所有页面批注"></div>
+    </aside>
+    <aside id="layers" class="layer-panel" aria-label="当前页图层" hidden>
+      <div class="pane-title"><h2>图层顺序</h2><button data-action="layers" aria-label="关闭图层">关闭</button></div>
+      <div class="layer-actions">
+        <button data-action="layer-front" title="移到最顶层">置顶</button>
+        <button data-action="layer-up" title="向上移动一层">上移一层</button>
+        <button data-action="layer-down" title="向下移动一层">下移一层</button>
+        <button data-action="layer-back" title="移到最底层">置底</button>
+      </div>
+      <div id="layer-list" class="layer-list"></div>
+    </aside>
+    <aside id="chart-data-panel" class="chart-panel" aria-label="图表数据联动编辑" hidden>
+      <div class="pane-title">
+        <h2>图表与表格编辑</h2>
+        <div class="review-heading-actions">
+          <button type="button" id="chart-rescan" title="重新扫描当前页的 ECharts 图表与表格">刷新</button>
+          <button type="button" data-action="chart-data" aria-label="关闭图表数据面板">关闭</button>
+        </div>
+      </div>
+      <div class="chart-panel-body">
+        <div class="chart-selector-row">
+          <select id="chart-target-select" aria-label="选择图表或数据表"></select>
+          <button type="button" id="chart-insert-demo" title="在当前页插入一个可实时联动编辑的 ECharts 示例图表">＋ 图表</button>
+          <button type="button" id="chart-insert-table" title="在当前页插入一个可自由编辑尺寸、颜色、边框的表格">＋ 表格</button>
+          <button type="button" id="chart-import-code-btn" title="粘贴任意 ECharts option 代码直接导入为可联动编辑图表">导入代码</button>
+        </div>
+        <div id="chart-import-box" class="chart-import-box" hidden>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ui-accent-hover)">
+            <span>导入 ECharts 静态配置（支持 option = {...} 或 setOption(...)，不执行函数）</span>
+            <button type="button" id="chart-import-cancel" style="padding:2px 7px;font-size:11px">收起</button>
+          </div>
+          <textarea id="chart-import-code-input" spellcheck="false" placeholder="粘贴 ECharts option 对象或完整 setOption 代码，例如：&#10;{&#10;  title: { text: '设备接入趋势' },&#10;  xAxis: { type: 'category', data: ['1月','2月','3月','4月'] },&#10;  yAxis: { type: 'value' },&#10;  series: [{ name: '上云台数', type: 'bar', data: [120, 200, 350, 758] }]&#10;}"></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:6px">
+            <button type="button" id="chart-import-apply" class="primary" style="font-size:12px;padding:4px 10px">解析并插入当前页</button>
+          </div>
+        </div>
+        <div id="chart-editor-area" hidden>
+          <div class="chart-meta-bar">
+            <label>图表标题<input id="chart-title-input" type="text" placeholder="未设置标题"></label>
+            <label id="chart-type-wrap">类型
+              <select id="chart-type-select" aria-label="图表类型">
+                <option value="bar">柱状图</option>
+                <option value="line">折线图</option>
+                <option value="pie">饼图</option>
+              </select>
+            </label>
+          </div>
+          <div class="chart-palette-row" id="chart-palette-wrap">
+            <span>配色色系</span>
+            <select id="chart-palette-select" aria-label="图表配色色系">
+              <option value="">保持原配色</option>
+              <option value="dec-blue">东方科技蓝（推荐汇报）</option>
+              <option value="warm-terracotta">商务暖陶红</option>
+              <option value="emerald-fresh">翡翠清雅绿</option>
+              <option value="slate-minimal">极简高级灰蓝</option>
+              <option value="vivid-contrast">活力数据对比</option>
+            </select>
+          </div>
+          <div id="table-style-controls" class="table-style-box" hidden>
+            <div class="table-style-grid">
+              <label>表格宽度(px)<input type="number" id="tbl-width" min="200" max="1240" step="10" value="960"></label>
+              <label>单元格边距(px)<input type="number" id="tbl-pad" min="2" max="28" step="1" value="10"></label>
+              <label>表格字号(px)<input type="number" id="tbl-font" min="10" max="36" step="1" value="15"></label>
+            </div>
+            <div class="table-style-grid">
+              <label>表头底色<input type="color" id="tbl-head-bg" value="#003b88"></label>
+              <label>表头字色<input type="color" id="tbl-head-fg" value="#ffffff"></label>
+              <label>隔行底色<input type="color" id="tbl-zebra-bg" value="#f4f7fb"></label>
+            </div>
+            <div class="table-style-grid">
+              <label>边框风格
+                <select id="tbl-border-style">
+                  <option value="grid">完整网格</option>
+                  <option value="horizontal">极简横线</option>
+                  <option value="none">无边框</option>
+                </select>
+              </label>
+              <label>边框粗细(px)<input type="number" id="tbl-border-width" min="0" max="4" step="1" value="1"></label>
+              <label>边框颜色<input type="color" id="tbl-border-color" value="#cbd5e1"></label>
+            </div>
+          </div>
+          <div class="chart-toolbar">
+            <button type="button" id="chart-add-row">＋ 加行</button>
+            <button type="button" id="chart-add-col">＋ 加列</button>
+            <button type="button" id="chart-del-col" hidden title="删除最后一列">− 删列</button>
+            <button type="button" id="chart-reset-data" class="danger">恢复原数据</button>
+            <label class="chart-link-toggle" id="chart-sync-wrap" hidden title="修改页内表格时，自动同步更新同页 ECharts 图表">
+              <input type="checkbox" id="chart-sync-echarts" checked> 联动图表
+            </label>
+          </div>
+          <div class="chart-table-wrap">
+            <table class="chart-data-table" id="chart-data-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="chart-empty-state" class="chart-empty-box" hidden>
+          <p>当前页未检测到 ECharts 图表或 HTML 数据表。<br>可切换至包含图表的页面，或直接插入一个联动示例图表。</p>
+          <button type="button" id="chart-empty-insert" class="primary">插入可联动 ECharts 图表</button>
+        </div>
+        <p id="chart-status" class="chart-status" role="status"></p>
+      </div>
+    </aside>
+    <aside id="wf-stage5-dock" class="wf-s5-dock" aria-label="步骤5逐页生产与评审闭环停靠栏" hidden>
+      <div class="pane-title">
+        <h2>步骤5 · 生产与评审闭环</h2>
+        <div class="review-heading-actions">
+          <button type="button" id="wf-s5-refresh" title="刷新当前页蓝图与质检状态">刷新</button>
+          <button type="button" id="wf-s5-close" aria-label="收起停靠栏">收起</button>
+        </div>
+      </div>
+      <div class="wf-s5-tabs" role="tablist" aria-label="步骤5功能页签">
+        <button type="button" data-s5-tab="produce" aria-pressed="true">生产推进</button>
+        <button type="button" data-s5-tab="qa-guard" aria-pressed="false">双层质检</button>
+        <button type="button" data-s5-tab="feedback" aria-pressed="false">上游回流</button>
+        <button type="button" data-s5-tab="deliver" aria-pressed="false">验收沉淀</button>
+      </div>
+      <div class="wf-s5-body">
+        <!-- Tab 1: Produce -->
+        <div class="wf-s5-pane" data-s5-pane="produce">
+          <div class="wf-s5-card">
+            <h4><span>当前页蓝图与绑定上下文</span><span id="wf-s5-page-badge" class="wf-badge">未关联大纲</span></h4>
+            <div id="wf-s5-context-box" style="color:var(--ui-muted);line-height:1.55"></div>
+          </div>
+
+          <div class="wf-s5-card">
+            <h4>受控生产与本地/网页 AI 回填</h4>
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-local-ai" class="primary" title="装配完整五阶段上下文直连本地 CLI / WorkBuddy 精修当前页">直连本地 AI 精修本页</button>
+              <button type="button" id="wf-s5-copy-pack" title="复制包含目标红线、本页大纲、绑定素材、权威口径与模板轻量骨架的任务包">复制 Clone 任务包</button>
+              <button type="button" id="wf-s5-toggle-paste">粘贴 AI 返回 HTML 对比</button>
+            </div>
+            <div id="wf-s5-paste-box" hidden style="display:grid;gap:6px">
+              <textarea id="wf-s5-paste-html" placeholder="将网页端或外部 AI 返回的本页完整 HTML 代码粘贴到此，点击下方进入左右渲染对比与锁定件防篡改校验…"></textarea>
+              <div class="wf-s5-btns">
+                <button type="button" id="wf-s5-preview-pasted" class="primary">打开左右对比预览</button>
+                <button type="button" id="wf-s5-cancel-paste">收起</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wf-s5-card">
+            <h4>大纲队列逐页 / 标脏推进</h4>
+            <p id="wf-s5-queue-summary" class="bp-hint"></p>
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-gen-next" class="primary">生成下一待建大纲页</button>
+              <button type="button" id="wf-s5-regen-rework">重跑全部标脏页</button>
+              <button type="button" data-wf-stage="outline">返回步骤 3 调大纲</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: QA Guard -->
+        <div class="wf-s5-pane" data-s5-pane="qa-guard" hidden>
+          <div class="wf-s5-card">
+            <h4><span>本页双层守卫（锁定件 + 权威口径 + 红线）</span></h4>
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-run-qa" class="primary">立即质检当前页</button>
+              <button type="button" id="wf-s5-fix-anchors">补齐本页三锚点</button>
+              <button type="button" id="wf-s5-open-preflight">全稿预检</button>
+              <button type="button" id="wf-s5-open-edithere">EditHere 视觉批注</button>
+            </div>
+            <div id="wf-s5-qa-results" style="display:grid;gap:6px"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Feedback to Upstream -->
+        <div class="wf-s5-pane" data-s5-pane="feedback" hidden>
+          <div class="wf-s5-card">
+            <h4>回流步骤 2 · 修改权威口径并自动标脏</h4>
+            <p class="bp-hint">更新台账数值后，仅标脏引用了该指标的幻灯片与大纲页，已验收且无关页面保持锁定不动。</p>
+            <select id="wf-s5-fb-metric-sel" aria-label="选择权威指标"></select>
+            <div style="display:grid;grid-template-columns:1fr 70px;gap:5px">
+              <input id="wf-s5-fb-metric-val" type="text" placeholder="新权威数值">
+              <input id="wf-s5-fb-metric-unit" type="text" placeholder="单位">
+            </div>
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-fb-update-metric" class="primary">更新口径并标脏受影响页</button>
+            </div>
+          </div>
+
+          <div class="wf-s5-card">
+            <h4>回流步骤 2 / 3 · 补素材或修订本页大纲</h4>
+            <input id="wf-s5-fb-note" type="text" placeholder="输入评审修订意见或待补素材说明…">
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-fb-to-outline">回流步骤 3 修订大纲并标脏</button>
+              <button type="button" id="wf-s5-fb-to-asset">回流步骤 2 补录待补素材</button>
+            </div>
+          </div>
+
+          <div class="wf-s5-card">
+            <h4>回流步骤 4 · 保护已验收页同步底图</h4>
+            <p class="bp-hint">仅将当前模板的高清母版底图同步给尚未验收的页面，避免覆盖已定稿页面。</p>
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-sync-bg-unapproved">仅同步底图到未验收页</button>
+              <button type="button" data-wf-stage="template">返回步骤 4 选模板</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Deliver &沉淀 -->
+        <div class="wf-s5-pane" data-s5-pane="deliver" hidden>
+          <div class="wf-s5-card">
+            <h4>全稿 QA 验收总览</h4>
+            <div id="wf-s5-stat-grid" class="wf-s5-stat-grid"></div>
+            <div style="font-size:11.5px;color:var(--ui-muted)">设置当前页 QA 状态：</div>
+            <div class="wf-qa-state-grid" id="wf-s5-qa-buttons">
+              <button type="button" data-set-qa="draft">草稿</button>
+              <button type="button" data-set-qa="preflight-warn">预检告警</button>
+              <button type="button" data-set-qa="preflight-pass">预检通过</button>
+              <button type="button" data-set-qa="in-review">审阅中</button>
+              <button type="button" data-set-qa="approved">✓ 已验收</button>
+            </div>
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-jump-next" class="primary">跳转下一待审页 →</button>
+            </div>
+          </div>
+
+          <div class="wf-s5-card">
+            <h4>单页版式沉淀（反哺步骤 4 模板库）</h4>
+            <p class="bp-hint">将当前打磨出彩的页面提取为可复用内容版式，追加保存到当前模板的内置母版列表。</p>
+            <input id="wf-s5-promote-name" type="text" placeholder="新内容版式名称（如：版式E · 双栏数据对比）">
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-promote-btn" class="primary">沉淀当前页为模板新版式</button>
+            </div>
+          </div>
+
+          <div class="wf-s5-card">
+            <h4>终稿门禁导出（v2 全状态包 / 可编辑 PPTX）</h4>
+            <div class="wf-s5-btns">
+              <button type="button" id="wf-s5-export-html" class="primary">门禁导出便携 HTML (v2)</button>
+              <button type="button" id="wf-s5-export-pptx">门禁导出可编辑 PPTX</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+<section id="workflow-workspace" class="wf-workspace" aria-label="五阶段主工作区" hidden>
+  <!-- Stage 1: Brief 工作台 -->
+  <div class="wf-stage-view wf-brief-layout" data-wf-view="brief">
+    <div class="wf-panel-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <h3>1. 目标与听众契约配置</h3>
+        <span style="font-size:12px;color:var(--ui-muted)">自动写入下游大纲生成、单页制作与预检红线</span>
+      </div>
+      <div>
+        <div style="font-size:11.5px;color:var(--ui-muted);margin-bottom:6px">快速应用场景预设：</div>
+        <div class="wf-preset-row">
+          <button type="button" class="wf-preset-btn" data-brief-preset="exec">领导专项汇报</button>
+          <button type="button" class="wf-preset-btn" data-brief-preset="conf">大会技术分享</button>
+          <button type="button" class="wf-preset-btn" data-brief-preset="proposal">方案立项评审</button>
+          <button type="button" class="wf-preset-btn" data-brief-preset="retro">项目阶段复盘</button>
+        </div>
+      </div>
+      <div class="wf-form-grid">
+        <label class="wf-field wf-field-full">核心汇报目标（希望听众做什么决策或记住什么核心信息）
+          <input id="wf-brief-goal" type="text" placeholder="例如：向集团领导汇报工业设备数据集一阶段成果，推动二阶段贯标改造立项">
+        </label>
+        <label class="wf-field">目标听众画像
+          <input id="wf-brief-audience" type="text" placeholder="例如：集团高层领导（重结论、关键数据与风险应对）">
+        </label>
+        <label class="wf-field">表达基调与风格
+          <input id="wf-brief-tone" type="text" value="结论先行、数据扎实、短句精炼">
+        </label>
+        <label class="wf-field">听众重点关注项（逗号分隔）
+          <input id="wf-brief-focus" type="text" placeholder="例如：设备上云覆盖率、采集点位规模、下阶段里程碑">
+        </label>
+        <label class="wf-field">明确忌讳项（避免出现的内容）
+          <input id="wf-brief-taboos" type="text" placeholder="例如：避免底层代码细节、避免空泛口号、禁止大段长文">
+        </label>
+        <label class="wf-field">目标页数预算（页）
+          <input id="wf-brief-budget" type="number" min="1" max="80" value="8">
+        </label>
+        <label class="wf-field">单页正文建议字数上限
+          <input id="wf-brief-maxbody" type="number" min="40" max="600" value="160">
+        </label>
+        <label class="wf-field">底部结论通栏字数红线
+          <input id="wf-brief-maxchars" type="number" min="12" max="80" value="38">
+        </label>
+      </div>
+      <div class="wf-check-row">
+        <label><input id="wf-brief-conclusion" type="checkbox" checked> 强制每页结论先行</label>
+        <label><input id="wf-brief-banfoot" type="checkbox" checked> 严禁卡片底部追加小字脚注/备注</label>
+        <label><input id="wf-brief-strict" type="checkbox" checked> 开启严格遵照模板克隆</label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;border-top:1px solid var(--ui-line)">
+        <button type="button" class="primary" data-wf-stage="assets">保存并进入步骤 2：收集素材与口径 →</button>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="wf-panel-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <h3>过往成功案例导入与提炼（本机提取 + AI 按模板提取）</h3>
+          <div class="wf-bar-actions">
+            <button type="button" id="wf-case-open-kb" style="font-size:11.5px;padding:3px 8px">从知识库引入案例</button>
+            <button type="button" id="wf-brief-load-demo" style="font-size:11.5px;padding:3px 8px" class="primary">载入 HTML 演进示范包</button>
+          </div>
+        </div>
+        <div id="wf-case-dropzone" class="wf-dropzone" style="padding:10px" tabindex="0" title="拖入过往成功汇报的 PPTX / PDF / 截图 / HTML / Markdown">
+          <strong>＋ 拖入过往成功案例（支持 PPTX / PDF / 图片 / HTML / MD）</strong>
+          <span>拖入即可直观预览，支持一键「本机提取目标」与「AI 按模板提取」</span>
+        </div>
+        <input type="file" id="wf-case-file" accept=".pptx,.pdf,.png,.jpg,.jpeg,.webp,.svg,.html,.htm,.md,.txt,.json" multiple hidden>
+        <div id="wf-case-list" class="wf-case-list"></div>
+      </div>
+      <div class="wf-panel-card">
+        <h3>原始需求智能提炼（粘贴会议通知 / 领导批示 / 口头要点）</h3>
+        <label class="wf-field">
+          <textarea id="wf-brief-raw-input" placeholder="直接粘贴原始需求文字，例如：下周三给演示领导汇报高质量生产设备运行数据集进展，控制在8页以内，重点讲4家企业758台设备上云情况、标准建设和下一步计划，不要讲技术底层代码，结论要简短有力…"></textarea>
+        </label>
+        <div class="wf-bar-actions">
+          <button type="button" id="wf-brief-local-extract" class="primary">本地快速提炼填入</button>
+          <button type="button" id="wf-brief-copy-ai">复制 AI 提炼提示词</button>
+          <button type="button" id="wf-brief-apply-json">解析 AI 返回 JSON</button>
+        </div>
+        <p id="wf-brief-extract-status" class="bp-hint" role="status"></p>
+      </div>
+      <div class="wf-panel-card">
+        <h3>实时《汇报约束契约预览卡》</h3>
+        <div id="wf-brief-preview" class="wf-brief-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 2: 素材库与权威口径工作台 -->
+  <div class="wf-stage-view wf-assets-layout" data-wf-view="assets" hidden>
+    <aside class="wf-col wf-col-subtle" aria-label="素材分类筛选">
+      <div class="wf-col-head"><h3>素材分类</h3></div>
+      <div class="wf-col-body">
+        <button type="button" class="wf-filter-btn" data-asset-filter="all" aria-pressed="true"><span>全部素材</span><span id="wf-cnt-all">0</span></button>
+        <button type="button" class="wf-filter-btn" data-asset-filter="locked-original" aria-pressed="false"><span>锁定原图</span><span id="wf-cnt-locked">0</span></button>
+        <button type="button" class="wf-filter-btn" data-asset-filter="data-source" aria-pressed="false"><span>数据源 / 表格</span><span id="wf-cnt-data">0</span></button>
+        <button type="button" class="wf-filter-btn" data-asset-filter="text-evidence" aria-pressed="false"><span>文本论据</span><span id="wf-cnt-text">0</span></button>
+        <button type="button" class="wf-filter-btn" data-asset-filter="placeholder" aria-pressed="false"><span>待补缺口</span><span id="wf-cnt-placeholder">0</span></button>
+        <hr style="border:0;border-top:1px solid var(--ui-line);width:100%;margin:4px 0">
+        <div id="wf-asset-dropzone" class="wf-dropzone" tabindex="0" title="拖入图片、CSV、Markdown、TXT、JSON 或点击选择">
+          <strong>＋ 拖入 / 选择本地素材</strong>
+          <span>支持图片原图、表格数据、文档</span>
+        </div>
+        <input type="file" id="wf-asset-file" accept=".pptx,.pdf,.png,.jpg,.jpeg,.webp,.svg,.csv,.json,.md,.txt,.html,.htm" multiple hidden>
+        <button type="button" id="wf-asset-paste-btn">从剪贴板粘贴图片/文字</button>
+        <button type="button" id="wf-asset-open-kb" class="primary">从本地知识库引入</button>
+      </div>
+    </aside>
+
+    <section class="wf-col" aria-label="素材卡片库">
+      <div class="wf-col-head">
+        <h3>2. 素材收集与角色分级（防 AI 误改原图与数据）</h3>
+        <div class="wf-bar-actions">
+          <button type="button" id="wf-asset-extract-all-metrics" title="从所有文本与表格素材中自动扫描提取数字指标加入右侧台账">一键抽取指标入台账</button>
+          <button type="button" class="primary" data-wf-stage="outline">下一步：撰写大纲 →</button>
+        </div>
+      </div>
+      <div class="wf-col-body">
+        <div style="display:grid;grid-template-columns:minmax(140px,1fr) 140px minmax(160px,1.2fr) auto;gap:7px;align-items:center;padding:10px;border:1px solid var(--ui-line);border-radius:9px;background:var(--ui-surface-subtle)">
+          <input id="wf-asset-name" type="text" placeholder="素材名称（如：现场实景图 / 缺口说明）" style="padding:6px 8px;font-size:12.5px">
+          <select id="wf-asset-role" style="padding:6px 8px;font-size:12.5px">
+            <option value="locked-original">锁定原图</option>
+            <option value="data-source">数据源/表格</option>
+            <option value="text-evidence">文本论据</option>
+            <option value="placeholder">待补缺口</option>
+          </select>
+          <input id="wf-asset-note" type="text" placeholder="口径或使用说明（可选）" style="padding:6px 8px;font-size:12.5px">
+          <button type="button" id="wf-asset-add" class="primary" style="padding:6px 11px;font-size:12px">＋ 添加</button>
+        </div>
+        <div id="wf-asset-grid" class="wf-asset-grid"></div>
+      </div>
+    </section>
+
+    <aside class="wf-col wf-col-subtle" aria-label="权威数据口径台账">
+      <div class="wf-col-head">
+        <h3>权威数据口径台账</h3>
+        <span style="font-size:11px;color:var(--ui-muted)">跨页唯一基准</span>
+      </div>
+      <div class="wf-col-body">
+        <div style="display:grid;gap:6px;padding:9px;border:1px solid var(--ui-line);border-radius:8px;background:#fff">
+          <div style="display:grid;grid-template-columns:1fr 90px 62px;gap:5px">
+            <input id="wf-metric-name" type="text" placeholder="指标名（如上云设备）" style="padding:5px 7px;font-size:12px">
+            <input id="wf-metric-val" type="text" placeholder="权威值" style="padding:5px 7px;font-size:12px">
+            <input id="wf-metric-unit" type="text" placeholder="单位" style="padding:5px 7px;font-size:12px">
+          </div>
+          <div style="display:flex;gap:5px">
+            <input id="wf-metric-scope" type="text" placeholder="统计口径/截止时间（如：截至2026.12，4家企业）" style="flex:1;padding:5px 7px;font-size:12px">
+            <button type="button" id="wf-metric-add" class="primary" style="padding:5px 9px;font-size:11.5px">入账</button>
+          </div>
+        </div>
+        <div id="wf-metric-list" style="display:grid;gap:7px"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Stage 3: 大纲编排与版式槽位工作台 -->
+  <div class="wf-stage-view wf-outline-layout" data-wf-view="outline" hidden>
+    <aside class="wf-col wf-col-subtle" aria-label="大纲页流列表">
+      <div class="wf-col-head">
+        <h3>大纲页流 (<span id="wf-outline-count">0</span>)</h3>
+        <div class="wf-bar-actions">
+          <button type="button" id="wf-outline-add-page" class="primary" style="padding:3px 8px;font-size:11.5px">＋ 加页</button>
+          <button type="button" id="wf-outline-toggle-bulk" style="padding:3px 8px;font-size:11.5px">批量导入</button>
+        </div>
+      </div>
+      <div class="wf-col-body">
+        <div id="wf-outline-bulk-box" hidden style="display:grid;gap:6px;padding:8px;border:1px solid var(--ui-accent-border);border-radius:8px;background:#fff">
+          <textarea id="wf-outline-raw" rows="6" style="width:100%;font:12px/1.5 'Microsoft YaHei',sans-serif;padding:6px;resize:vertical" placeholder="每行一页，支持「页标题 | 核心结论」：&#10;高质量设备数据集建设进展汇报 | 集团专项汇报&#10;目录 | 全文六大章节概览&#10;一、总体建设情况 | 阶段任务进展&#10;设备数据采集与上云指标明细 | 四家企业已完成758台核心设备上云&#10;汇报完毕 | 感谢各位领导指导"></textarea>
+          <div style="display:flex;gap:5px;justify-content:flex-end">
+            <button type="button" id="wf-outline-bulk-cancel" style="padding:3px 8px;font-size:11.5px">收起</button>
+            <button type="button" id="wf-outline-parse" class="primary" style="padding:3px 9px;font-size:11.5px">解析生成大纲</button>
+          </div>
+        </div>
+        <div id="wf-outline-tree" style="display:grid;gap:6px"></div>
+        <div style="display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--ui-line)">
+          <button type="button" id="wf-outline-copy-ai-gen" style="font-size:12px">复制「AI 生大纲」提示词</button>
+          <button type="button" id="wf-gen-all" class="primary" style="font-size:12px">按大纲一键生成全套幻灯片</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="wf-col" aria-label="当前大纲页详细蓝图编辑">
+      <div class="wf-col-head">
+        <h3 id="wf-outline-editor-title">3. 单页蓝图与版式槽位编排</h3>
+        <div class="wf-bar-actions">
+          <button type="button" id="wf-outline-move-up" title="上移此页">↑</button>
+          <button type="button" id="wf-outline-move-down" title="下移此页">↓</button>
+          <button type="button" id="wf-outline-split" title="将当前页要点均分拆成两页">一页拆两页</button>
+          <button type="button" id="wf-outline-del" class="danger">删除页</button>
+          <button type="button" id="wf-outline-gen-one" class="primary">生成 / 重生成此页</button>
+        </div>
+      </div>
+      <div class="wf-col-body" id="wf-outline-editor-body"></div>
+    </section>
+
+    <aside class="wf-col wf-col-subtle" aria-label="本页素材与口径绑定">
+      <div class="wf-col-head">
+        <h3>本页素材与口径绑定</h3>
+        <button type="button" class="primary" data-wf-stage="template" style="padding:3px 9px;font-size:11.5px">下一步：选模板 →</button>
+      </div>
+      <div class="wf-col-body" id="wf-outline-bind-body"></div>
+    </aside>
+  </div>
+
+  <!-- Stage 4: 选定风格模板与母版装配工作台（二期全功能版） -->
+  <div class="wf-stage-view wf-template-layout" data-wf-view="template" hidden>
+    <!-- Left: Template Gallery + Import + Multi-Source Style Extraction Skill -->
+    <aside class="wf-col wf-col-subtle" aria-label="模板画廊与多源风格提取">
+      <div class="wf-col-head">
+        <h3>4. 风格模板画廊 (<span id="wf-tpl-count">0</span>)</h3>
+        <div class="wf-bar-actions">
+          <button type="button" id="wf-tpl-import-btn" class="primary" style="padding:3px 9px;font-size:11.5px" title="直接导入独立 HTML 模板或 Schema v2.0.0 JSON">导入 HTML/JSON</button>
+          <button type="button" id="wf-open-bp-lib" style="padding:3px 8px;font-size:11.5px" title="打开完整风格填空库进行深度细调">高级填空库</button>
+        </div>
+      </div>
+      <div class="wf-col-body">
+        <div id="wf-tpl-gallery" class="wf-tpl-gallery"></div>
+
+        <div class="wf-skill-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+            <strong style="font-size:12.5px;color:var(--ui-ink)">多源样本 AI 风格提取（10 维度 Skill）</strong>
+            <select id="wf-skill-exec" style="padding:2px 6px;font-size:11.5px" aria-label="风格提取执行端">
+              <option value="workbuddy-app">WorkBuddy 客户端</option>
+              <option value="codebuddy-cli">CodeBuddy CLI</option>
+              <option value="api">API 模式</option>
+            </select>
+          </div>
+          <div id="wf-skill-dropzone" class="wf-dropzone" style="padding:10px" tabindex="0">
+            <strong>＋ 拖入参考 PPTX / PDF / 截图（最多 6 份，≤12 MiB）</strong>
+            <span>自动按样本类型分流，生成 Schema v2.0.0 风格提取指令</span>
+          </div>
+          <input type="file" id="wf-skill-file" accept=".pptx,.pdf,.png,.jpg,.jpeg,.webp" multiple hidden>
+          <div id="wf-skill-samples" class="wf-skill-samples"></div>
+          <input id="wf-skill-note" type="text" placeholder="补充提取偏好（如：保留蓝渐变底条、字数严控）" style="padding:5px 8px;font-size:12px">
+          <div class="wf-bar-actions">
+            <button type="button" id="wf-skill-copy-prompt" class="primary" style="font-size:11.5px">复制 10 维度提取提示词</button>
+            <button type="button" id="wf-skill-toggle-json" style="font-size:11.5px">粘贴 JSON 入库</button>
+          </div>
+          <div id="wf-skill-json-box" hidden style="display:grid;gap:6px">
+            <textarea id="wf-skill-json-input" rows="4" style="width:100%;font:11.5px/1.45 Consolas,monospace;padding:6px;resize:vertical" placeholder="将 AI 返回的 Schema v2.0.0 风格 JSON 粘贴到此处…"></textarea>
+            <button type="button" id="wf-skill-merge-save" class="primary" style="font-size:11.5px">合并并保存为新模板</button>
+          </div>
+          <p id="wf-skill-status" class="bp-hint" role="status"></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right: Live 1280x720 Trial Render + Master BG Control + Tokens & Lock Inspector -->
+    <section class="wf-col" aria-label="母版控制台与实时试渲染">
+      <div class="wf-col-head">
+        <div>
+          <h3 id="wf-tpl-active-heading">当前模板装配与 1280×720 实时试渲染</h3>
+          <p id="wf-tpl-summary" class="bp-hint" style="margin-top:2px"></p>
+        </div>
+        <div class="wf-bar-actions">
+          <button type="button" class="strict-clone-toggle" data-strict-clone-toggle aria-pressed="true"><span class="strict-clone-dot"></span><span data-strict-clone-label>锁定母版</span></button>
+          <button type="button" id="wf-tpl-export-lite" title="导出轻量 SVG 占位版独立 HTML 模板（适合投喂网页端 AI 防截断）">导出轻量模板 HTML</button>
+          <button type="button" class="primary" data-wf-stage="review-loop">下一步：步骤 5 逐页输出与评审 →</button>
+        </div>
+      </div>
+      <div class="wf-col-body">
+        <!-- A: Live 1280x720 Trial Render Preview -->
+        <div class="wf-panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <h3>实时 1280×720 样板试渲染（自动代入步骤 3 大纲文案）</h3>
+            <div class="wf-bar-actions">
+              <button type="button" id="wf-trial-refresh">刷新试渲染</button>
+              <button type="button" id="wf-trial-gen-deck" class="primary">确认模板并按大纲生成全套页面 →</button>
+            </div>
+          </div>
+          <div class="wf-trial-grid">
+            <div class="wf-trial-box">
+              <div class="wf-trial-head">
+                <span id="wf-trial-cover-label">封面页试渲染 (cover)</span>
+                <span class="wf-badge" data-st="generated">1280×720 实时</span>
+              </div>
+              <div id="wf-trial-cover-stage" class="wf-trial-stage"></div>
+            </div>
+            <div class="wf-trial-box">
+              <div class="wf-trial-head">
+                <span id="wf-trial-content-label">内容页试渲染 (content)</span>
+                <select id="wf-trial-layout-select" aria-label="试渲染内容版式">
+                  <option value="0">版式 A · 斑马表 + 光晕KPI</option>
+                  <option value="1">版式 B · 错位双图 + 分级要点</option>
+                  <option value="2">版式 C · 四级纵向架构 + 看板</option>
+                  <option value="3">版式 D · 四柱等宽行动卡</option>
+                </select>
+              </div>
+              <div id="wf-trial-content-stage" class="wf-trial-stage"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B: Master Background Control (Lightweight SVG Placeholder <-> High-Res Original) -->
+        <div class="wf-panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <h3>母版背景图控制（轻量 SVG 占位 ⇄ 高清原图一键替换）</h3>
+            <div class="wf-bar-actions">
+              <button type="button" id="wf-s4-sync-bg">同步底图到已打开页面</button>
+              <button type="button" id="wf-s4-reset-bg">全部还原为轻量占位</button>
+            </div>
+          </div>
+          <p class="bp-hint">替换后上方 1280×720 试渲染立即生效；导出轻量模板 HTML 发给 AI 时自动剥离大图防截断。</p>
+          <div id="wf-s4-bg-grid" class="bp-bg-grid"></div>
+        </div>
+
+        <!-- C: Quick Tokens, Locked Elements Inventory & Three-Anchor Audit -->
+        <div class="wf-panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <h3>核心配色微调 · 锁定装饰件清单（data-template-locked="true"）· 合规校验</h3>
+            <div class="wf-bar-actions">
+              <button type="button" id="wf-s4-save-as-local">保存为本地模板</button>
+              <button type="button" id="wf-inject-anchors-all">为全稿注入三锚点契约</button>
+              <button type="button" id="wf-audit-current-tpl">检测当前页合规性</button>
+            </div>
+          </div>
+          <div id="wf-s4-tokens" class="wf-token-row"></div>
+          <div>
+            <div style="font-size:11.5px;color:var(--ui-muted);margin-bottom:5px">当前模板已锁定的固定装饰件（严格克隆模式下严禁 AI 删改）：</div>
+            <div id="wf-s4-locks" class="wf-lock-pills"></div>
+          </div>
+          <pre id="wf-audit-output" style="margin:0;padding:8px 10px;border-radius:7px;background:#faf8f6;border:1px solid var(--ui-line);font:12px/1.5 Consolas,monospace;white-space:pre-wrap;max-height:140px;overflow:auto">点击「检测当前页合规性」查看三锚点与锁定装饰件校验结果。</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+<footer class="app-footer">
+  <span id="status" role="status">导入 HTML、MHTML 或 PPTX 后，可拖动页面排序，也可在两页之间插入。</span>
+  <div class="zoom-bar" id="zoom-bar" role="group" aria-label="画布缩放控制">
+    <button type="button" id="zoom-out-btn" title="缩小画布（Ctrl + 滚轮向下）">−</button>
+    <input type="range" id="zoom-slider" min="25" max="300" step="5" value="100" aria-label="画布缩放比例">
+    <button type="button" id="zoom-in-btn" title="放大画布（Ctrl + 滚轮向上）">＋</button>
+    <button type="button" id="zoom-fit-btn" title="自适应窗口大小（Ctrl + 0）">适应</button>
+    <span id="zoom-readout" class="zoom-readout">适应</span>
+  </div>
+</footer>
+<input type="file" id="files" accept=".html,.htm,.mhtml,.mht,.pptx,text/html,message/rfc822,multipart/related,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden>
+<input type="file" id="object-image" accept="image/*" hidden>
+<input type="file" id="replacement-image" accept="image/*" hidden>
+<dialog id="consistency-dialog" aria-labelledby="consistency-heading">
+  <h2 id="consistency-heading">跨页一致性与位置对齐</h2>
+  <div class="template-style-tools">
+    <label>基准标准页（不动） <select id="consistency-reference"></select></label>
+    <button type="button" id="consistency-swap-btn" title="互换基准标准页与待修改目标页（快捷键 Alt+X）">⇄ 互换基准与目标 (Alt+X)</button>
+    <label>标准模板 <select id="consistency-template"><option value="">沿用基准页</option></select></label>
+    <button type="button" id="consistency-run">重新检查</button>
+  </div>
+  <div id="consistency-dir-bar" class="consistency-dir-bar" hidden>
+    <span id="consistency-source-badge" class="consistency-role-pill is-source">基准页（保持不变）</span>
+    <span class="consistency-arrow-wrap"><span>➔ 右侧将向左侧基准对齐 ➔</span></span>
+    <span id="consistency-target-badge" class="consistency-role-pill is-target">目标页（将应用修改）</span>
+  </div>
+  <div id="consistency-legend" class="consistency-legend" hidden>
+    <span><i style="border:2px solid #2563eb;background:rgba(37,99,235,0.12)"></i> 基准标准位置（不动）</span>
+    <span><i style="border:2px solid #e11d48;background:rgba(225,29,72,0.12)"></i> 目标页当前位置</span>
+    <span><i style="border:2px dashed #16a34a;background:rgba(22,163,74,0.16)"></i> 应用对齐后的预期落点</span>
+  </div>
+  <p id="consistency-status" role="status"></p>
+  <div class="consistency-preview" id="consistency-preview" hidden></div>
+  <ol class="consistency-list" id="consistency-results"></ol>
+  <div class="template-style-tools"><button type="button" id="consistency-apply" disabled>统一标点与编号格式</button>
+    <button type="button" id="consistency-font" disabled>按基准页统一字号</button>
+    <button type="button" id="consistency-layout" disabled>应用勾选的对齐项</button>
+    <button type="button" id="consistency-library">打开模板库</button>
+    <button type="button" id="consistency-notes" disabled>保存为目标页批注</button></div>
+  <form method="dialog" class="dialog-actions"><button>完成</button></form>
+</dialog>
+<dialog id="preflight-dialog" aria-labelledby="preflight-heading">
+  <div class="pf-header">
+    <div>
+      <h2 id="preflight-heading">排版体检与提交前预检</h2><div id="health"></div>
+      <p id="pf-status" class="master-muted" role="status">准备扫描全稿…</p>
+    </div>
+    <div class="pf-header-actions">
+      <button type="button" id="pf-rescan">重新扫描全稿</button>
+    </div>
+  </div>
+  <div id="pf-fonts"><label>统一字体 <select id="pf-family"></select></label>
+    <select id="pf-scope" aria-label="字体范围"><option value="all">全稿</option><option value="title">标题</option><option value="body">正文</option></select>
+    <button id="pf-apply-font">应用并复检</button><button id="pf-undo-font" disabled>撤销统一</button>
+  </div>
+  <div class="pf-progress-track" id="pf-progress-track" hidden>
+    <div class="pf-progress-bar" id="pf-progress-bar"></div>
+  </div>
+  <div class="pf-tabs" role="tablist" aria-label="差异分类">
+    <button type="button" data-pf-filter="all" aria-pressed="true">全部 (<span data-pf-count="all">0</span>)</button>
+    <button type="button" data-pf-filter="number" aria-pressed="false">数字口径 (<span data-pf-count="number">0</span>)</button>
+    <button type="button" data-pf-filter="theme" aria-pressed="false">主题句式 (<span data-pf-count="theme">0</span>)</button>
+    <button type="button" data-pf-filter="layout" aria-pressed="false">排版字号 (<span data-pf-count="layout">0</span>)</button>
+  </div>
+  <ol id="pf-list" class="pf-list"></ol>
+  <div class="pf-footer">
+    <div class="pf-footer-left">
+      <button type="button" id="pf-fix-all" class="primary" disabled>一键修复全部可自动项</button>
+      <button type="button" id="pf-to-notes" disabled>剩余项转为页面批注</button>
+    </div>
+    <div class="pf-footer-right">
+      <button type="button" id="pf-close">返回修改</button>
+      <button type="button" id="pf-continue" class="primary" hidden>忽略并继续导出</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="original-save-dialog" aria-labelledby="original-save-heading">
+  <h2 id="original-save-heading">原文件自动保存</h2>
+  <div class="template-style-tools"><label><input type="checkbox" id="original-auto" checked> 自动保存</label>
+    <label>间隔（分钟） <input type="number" id="original-interval" min="1" max="120" step="1" value="5"></label></div>
+  <p class="master-muted">通过「导入文件」打开 HTML 时，允许浏览器写入即可自动保存到原文件。保存后的文件可以直接播放，也可重新导入编辑。</p>
+  <p id="original-save-status" role="status"></p>
+  <div class="template-style-tools"><button type="button" id="original-bind">授权当前源文件</button>
+    <button type="button" id="original-open">打开可写 HTML</button><button type="button" id="original-save-now">立即保存</button><button type="button" id="original-save-as">另存为</button></div>
+  <form method="dialog" class="dialog-actions"><button>完成</button></form>
+</dialog>
+<dialog id="shortcut-dialog" aria-labelledby="shortcut-heading">
+  <h2 id="shortcut-heading">快捷键</h2>
+  <table><thead><tr><th scope="col">按键</th><th scope="col">操作</th></tr></thead><tbody>
+    <tr><td><kbd>↑ ↓ ← →</kbd> / <kbd>Shift + 方向键</kbd></td><td>移动选中对象 1 px / 10 px</td></tr>
+    <tr><td><kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd> / <kbd>Ctrl+Shift+J</kbd></td><td>组合 / 解耦 / 恢复最近解耦的组合</td></tr>
+    <tr><td><kbd>Ctrl+A</kbd> / <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> / <kbd>F6</kbd></td><td>选中全页对象 / 选下一个或上一个对象 / 返回页面列表</td></tr>
+    <tr><td><kbd>Ctrl+C / X / V / D</kbd></td><td>复制 / 剪切 / 粘贴 / 快速复制所选对象</td></tr>
+    <tr><td><kbd>Delete</kbd> 或 <kbd>Backspace</kbd></td><td>删除所选对象。焦点在页面列表时删除当前页</td></tr>
+    <tr><td><kbd>Ctrl+Shift+[ / ]</kbd></td><td>将选中对象置底 / 置顶</td></tr>
+    <tr><td><kbd>Enter</kbd> 或 <kbd>F2</kbd> / <kbd>Esc</kbd></td><td>编辑所选文字 / 完成文字编辑或取消对象选择</td></tr>
+    <tr><td><kbd>Ctrl+B / I / U</kbd></td><td>加粗 / 斜体 / 下划线</td></tr>
+    <tr><td><kbd>Ctrl+L / E / R / J</kbd></td><td>左对齐 / 居中 / 右对齐 / 两端对齐</td></tr>
+    <tr><td><kbd>Ctrl+Shift+&lt; / &gt;</kbd></td><td>减小 / 增大字号</td></tr>
+    <tr><td><kbd>Ctrl+M</kbd> / <kbd>Ctrl+D</kbd></td><td>新建空白页 / 焦点在页面列表或预览区时复制当前页</td></tr>
+    <tr><td><kbd>Page Up / Page Down</kbd></td><td>上一页 / 下一页</td></tr>
+    <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> 或 <kbd>Ctrl+Shift+Z</kbd></td><td>撤销 / 重做</td></tr>
+    <tr><td><kbd>Ctrl+O</kbd> / <kbd>Ctrl+S</kbd></td><td>导入文件 / 保存回已授权的原 HTML 文件</td></tr>
+  </tbody></table>
+  <form method="dialog" class="dialog-actions"><button>完成</button></form>
+</dialog>
+<dialog id="api-keys-dialog" aria-labelledby="api-keys-heading">
+  <h2 id="api-keys-heading">API 密钥管理</h2>
+  <p class="key-intro">输入密钥后测试连接并查询可用模型，选择生成时使用的模型。连接测试只查询模型列表。</p>
+  <p id="api-keys-local" class="key-local-status" role="status"></p>
+  <div class="key-grid">
+    <section class="key-card" data-key-provider="gemini" aria-labelledby="key-gemini-heading">
+      <h2 id="key-gemini-heading">Gemini</h2><p class="key-model"></p><p class="key-storage"></p>
+      <label class="key-input">Gemini API 密钥<input name="key" type="password" autocomplete="off" maxlength="512" placeholder="填写新密钥"></label>
+      <label><input name="persist" type="checkbox"> 在本机 Windows 账户下加密保存</label>
+      <div class="key-actions"><button type="button" class="primary" data-key-action="save">保存密钥</button><button type="button" data-key-action="test">测试连接</button><button type="button" data-key-action="clear">清除</button></div>
+      <div class="key-model-picker"><label>可用模型<select name="model" aria-label="Gemini 可用模型"></select></label><button type="button" data-key-action="select-model">使用此模型</button></div>
+      <p class="key-result" role="status"></p>
+    </section>
+    <section class="key-card" data-key-provider="deepseek" aria-labelledby="key-deepseek-heading">
+      <h2 id="key-deepseek-heading">DeepSeek</h2><p class="key-model"></p><p class="key-storage"></p>
+      <label class="key-input">DeepSeek API 密钥<input name="key" type="password" autocomplete="off" maxlength="512" placeholder="填写新密钥"></label>
+      <label><input name="persist" type="checkbox"> 在本机 Windows 账户下加密保存</label>
+      <div class="key-actions"><button type="button" class="primary" data-key-action="save">保存密钥</button><button type="button" data-key-action="test">测试连接</button><button type="button" data-key-action="clear">清除</button></div>
+      <div class="key-model-picker"><label>可用模型<select name="model" aria-label="DeepSeek 可用模型"></select></label><button type="button" data-key-action="select-model">使用此模型</button></div>
+      <p class="key-result" role="status"></p>
+    </section>
+  </div>
+  <div class="dialog-actions"><button type="button" id="api-keys-close">完成</button></div>
+</dialog>
+<dialog id="cli-console-dialog" aria-labelledby="cli-console-heading">
+  <div class="ai-hub-head">
+    <div>
+      <h2 id="cli-console-heading">AI 接入中心</h2>
+      <p class="master-muted" style="margin-top:2px">统一管理本地 CLI、桌面客户端（MCP）与云端 API，按当前所选方式自动精简配置项。</p>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" id="cli-probe-btn" class="primary">检测连通性</button>
+      <button type="button" id="ai-hub-open-keys-btn" title="管理 Gemini / DeepSeek 云端 API 密钥">云端 API 密钥</button>
+    </div>
+  </div>
+
+  <div class="ai-hub-status-card">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="cli-badge" id="cli-status-badge" data-state="offline">未检测</span>
+      <span id="cli-status-text" style="font-size:12.5px">点击「检测连通性」确认本机代理与执行端状态。</span>
+    </div>
+    <code id="cli-endpoint-preview" style="font-size:11.5px;color:var(--ui-muted)">/organizer-agent</code>
+  </div>
+
+  <div class="ai-hub-tabs" role="tablist" aria-label="AI 接入中心分类">
+    <button type="button" data-ai-hub-tab="connect" aria-pressed="true">1. 接入与模型</button>
+    <button type="button" data-ai-hub-tab="advanced" aria-pressed="false">2. 高级参数与接入代码</button>
+    <button type="button" data-ai-hub-tab="logs" aria-pressed="false">3. 实时调度日志</button>
+  </div>
+
+  <div class="ai-hub-body">
+    <!-- Pane 1: Connect & Model (Clean, Contextual) -->
+    <section class="ai-hub-pane" data-ai-hub-pane="connect">
+      <div class="ai-hub-section">
+        <h3><span>选择接入方式</span><span style="font-weight:400;font-size:11px;color:var(--ui-muted)">下方仅展示当前模式所需字段</span></h3>
+        <div class="ai-exec-cards" id="ai-exec-cards" role="radiogroup" aria-label="AI 执行端">
+          <button type="button" class="ai-exec-card" data-exec-pick="codebuddy-cli" aria-pressed="true"><strong>CodeBuddy CLI</strong><span>本机命令行直连执行</span></button>
+          <button type="button" class="ai-exec-card" data-exec-pick="workbuddy-cli" aria-pressed="false"><strong>WorkBuddy CLI</strong><span>本机命令行直连执行</span></button>
+          <button type="button" class="ai-exec-card" data-exec-pick="workbuddy-app" aria-pressed="false"><strong>WorkBuddy 客户端</strong><span>桌面应用 + MCP 协同</span></button>
+          <button type="button" class="ai-exec-card" data-exec-pick="codebuddy-app" aria-pressed="false"><strong>CodeBuddy 客户端</strong><span>桌面协议唤起</span></button>
+          <button type="button" class="ai-exec-card" data-exec-pick="custom-cli" aria-pressed="false"><strong>自定义 CLI</strong><span>任意本地代理命令</span></button>
+        </div>
+        <!-- Hidden native select retained for 100% JS state compatibility -->
+        <select id="cli-cfg-executor" hidden aria-hidden="true">
+          <option value="codebuddy-cli">CodeBuddy CLI</option>
+          <option value="workbuddy-cli">WorkBuddy CLI</option>
+          <option value="workbuddy-app">WorkBuddy 客户端</option>
+          <option value="codebuddy-app">CodeBuddy 客户端</option>
+          <option value="custom-cli">自定义本地 CLI</option>
+        </select>
+      </div>
+
+      <!-- Contextual Group A: CLI Settings -->
+      <div class="ai-hub-section" id="ai-hub-cli-fields">
+        <h3>命令行连接与模型参数</h3>
+        <div class="ai-hub-row">
+          <label>CLI 可执行命令 / 路径
+            <input id="cli-cfg-bin" type="text" placeholder="codebuddy / cbc / 完整路径">
+          </label>
+          <label>唤起方式
+            <select id="cli-cfg-launch-mode">
+              <option value="terminal">弹出新终端窗口执行（推荐）</option>
+              <option value="background">静默后台执行</option>
+              <option value="clipboard">仅复制标准命令到剪贴板</option>
+            </select>
+          </label>
+        </div>
+        <div class="ai-hub-row">
+          <label>指定模型（--model）
+            <div style="display:flex;gap:5px;align-items:center">
+              <select id="cli-cfg-model-select" style="flex:1;min-width:0">
+                <option value="">跟随 CLI 默认模型（不指定）</option>
+                <option value="__custom__">手动输入自定义模型名…</option>
+              </select>
+              <button type="button" id="cli-fetch-models-btn" style="padding:5px 9px;font-size:11.5px;flex:none">扫描模型</button>
+            </div>
+            <div style="display:flex;gap:5px;align-items:center;margin-top:4px;flex-wrap:wrap">
+              <button type="button" id="cli-open-tui-model-btn" style="padding:2px 7px;font-size:11px">终端查 /model</button>
+              <button type="button" id="cli-paste-model-toggle-btn" style="padding:2px 7px;font-size:11px">粘贴 /model 导入</button>
+            </div>
+            <div id="cli-paste-model-box" hidden style="gap:4px;margin-top:5px;padding:6px;border:1px dashed var(--ui-accent-border);border-radius:6px;background:var(--ui-accent-soft)">
+              <textarea id="cli-paste-model-input" rows="3" style="width:100%;height:64px;min-height:64px;margin:0;padding:5px;font:11.5px Consolas,monospace" placeholder="把终端 /model 显示的内容直接粘贴到这里，自动提取模型名…"></textarea>
+              <div style="display:flex;justify-content:flex-end;gap:5px">
+                <button type="button" id="cli-paste-model-cancel" style="padding:2px 8px;font-size:11px">取消</button>
+                <button type="button" id="cli-paste-model-apply" class="primary" style="padding:2px 8px;font-size:11px">识别并导入</button>
+              </div>
+            </div>
+            <input id="cli-cfg-model-custom" type="text" placeholder="输入模型 ID，如 hy4flash-free" hidden style="margin-top:4px">
+            <span id="cli-model-hint" style="font-size:11px;color:var(--ui-muted)">点击「扫描模型」读取本机配置，或粘贴终端 /model 文本导入。</span>
+          </label>
+          <label>思考力度（--effort）
+            <select id="cli-cfg-effort-select">
+              <option value="">跟随 CLI 默认</option>
+              <option value="minimal">minimal · 极简（最快）</option>
+              <option value="low">low · 低</option>
+              <option value="medium">medium · 中</option>
+              <option value="high">high · 高</option>
+              <option value="xhigh">xhigh · 超高</option>
+              <option value="max">max · 最高</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Contextual Group B: Desktop App & MCP Settings -->
+      <div class="ai-hub-section" id="ai-hub-app-fields" hidden>
+        <h3>桌面客户端协议与 MCP 协同</h3>
+        <div class="ai-hub-row">
+          <label>桌面客户端协议（Deep Link）
+            <input id="cli-cfg-protocol" type="text" placeholder="workbuddy:// 或 codebuddy-desktop://">
+          </label>
+          <label>WorkBuddy MCP 状态
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <button type="button" id="cli-wb-mcp-register" class="primary" style="padding:5px 10px;font-size:12px">一键注册 MCP</button>
+              <button type="button" id="cli-wb-mcp-refresh" style="padding:5px 9px;font-size:12px">刷新状态</button>
+              <label class="eh-attach-check" style="display:inline-flex"><input type="checkbox" id="cli-wb-auto-send"> 自动粘贴发送</label>
+            </div>
+            <span id="cli-wb-mcp-status" style="font-size:11px;color:var(--ui-muted)">未检测。若离线无法一键注册，请按下方 WorkBuddy 客户端步骤手动生效。</span>
+          </label>
+        </div>
+        <div class="mcp-guide-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong>WorkBuddy 客户端 MCP 手动配置与激活指引（实测必看）</strong>
+            <button type="button" id="cli-copy-mcp-json-btn" style="font-size:11px;padding:2px 8px">复制 html-organizer JSON</button>
+          </div>
+          <ol>
+            <li>打开 WorkBuddy 客户端，点击左侧栏 <strong>「发现」</strong> → 右上角点击 <strong>「添加 ▾」</strong> → 选择 <strong>「自定义连接器」</strong>。</li>
+            <li>在弹出的「MCP 服务管理」窗口中，点击右上角 <strong>「+ 添加 MCP」</strong>，打开 <code>mcp.json</code> 配置文件。</li>
+            <li>确认已包含（或粘贴）<code>"html-organizer"</code> 配置块后，<strong>在 JSON 编辑器内敲一个空格激活「未保存」状态，再点击右上角「保存」</strong>，新加的 MCP 才会真正生效。</li>
+            <li>返回 MCP 服务列表，找到 <strong><code>html-organizer</code></strong>，点击卡片上的 <strong>「信任」</strong> 按钮并开启右侧绿色开关，即可直接协同调用。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pane 2: Advanced Params & Backend Snippets -->
+    <section class="ai-hub-pane" data-ai-hub-pane="advanced" hidden>
+      <div class="ai-hub-section">
+        <h3>参数模板、工作目录与附件传递</h3>
+        <div class="ai-hub-row">
+          <label>附件传递方式
+            <select id="cli-cfg-attach-mode">
+              <option value="payload-and-prompt">随任务票据传完整附件（图片/文本）+ 提示词清单</option>
+              <option value="prompt-only">仅在提示词中附带附件清单与文本摘要</option>
+            </select>
+          </label>
+          <label>工作目录（cwd，可选）
+            <input id="cli-cfg-cwd" type="text" placeholder="留空默认使用后端当前目录">
+          </label>
+        </div>
+        <label>CLI 参数模板（占位符：<code>{prompt}</code>、<code>{ticket}</code>、<code>{attachments}</code>、<code>{page}</code>）
+          <input id="cli-cfg-args" type="text" spellcheck="false" placeholder='-p --permission-mode acceptEdits "{prompt}"'>
+        </label>
+        <label>本机后端代理接口（默认 <code>/organizer-agent</code>）
+          <input id="cli-cfg-endpoint" type="text" spellcheck="false" placeholder="/organizer-agent">
+        </label>
+      </div>
+      <div class="ai-hub-section">
+        <h3>联调测试与后端接入模板</h3>
+        <div class="cli-tools-row">
+          <button type="button" id="cli-test-launch-btn" class="primary">试运行拉起 (--version)</button>
+          <button type="button" id="cli-copy-node-btn">复制 Node.js 接入代码</button>
+          <button type="button" id="cli-copy-py-btn">复制 Python 接入代码</button>
+          <button type="button" id="cli-reset-btn" class="danger">恢复默认配置</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pane 3: Live Logs -->
+    <section class="ai-hub-pane" data-ai-hub-pane="logs" hidden>
+      <div class="cli-log-wrap">
+        <div class="cli-log-head">
+          <span>实时接入控制台日志</span>
+          <div style="display:flex;gap:6px">
+            <button type="button" id="ai-hub-copy-log-btn" style="font-size:11.5px;padding:2px 8px">复制日志</button>
+            <button type="button" id="cli-clear-log-btn" style="font-size:11.5px;padding:2px 8px">清空日志</button>
+          </div>
+        </div>
+        <pre id="cli-console-log" class="cli-log-box" style="height:290px">就绪。点击「检测连通性」或执行批注修改后，此处会输出完整请求与响应日志。</pre>
+      </div>
+    </section>
+  </div>
+
+  <div class="dialog-actions">
+    <span id="cli-save-hint" role="status"></span>
+    <button type="button" id="cli-save-btn" class="primary">保存配置</button>
+    <button type="button" id="cli-close-btn">关闭</button>
+  </div>
+</dialog>
+<dialog id="cli-preview-dialog" aria-labelledby="cli-preview-heading">
+  <div class="cli-preview-head">
+    <div>
+      <h2 id="cli-preview-heading">CLI 修改结果对比预览</h2>
+      <p id="cli-preview-meta" class="cli-preview-meta">请先核对右侧修改后的渲染效果，确认无误后再应用到当前 PPT 页面。</p>
+    </div>
+    <span id="cli-preview-badge" class="cli-badge" data-state="online">待确认应用</span>
+  </div>
+  <div class="cli-preview-grid">
+    <div class="cli-preview-col">
+      <div class="cli-preview-label"><span>修改前（当前页）</span><span class="tag-before">原画面</span></div>
+      <div id="cli-preview-before" class="cli-preview-stage"></div>
+    </div>
+    <div class="cli-preview-col">
+      <div class="cli-preview-label"><span>修改后（CLI 新方案）</span><span class="tag-after">预览效果</span></div>
+      <div id="cli-preview-after" class="cli-preview-stage is-after"></div>
+    </div>
+  </div>
+  <details class="cli-preview-details">
+    <summary id="cli-preview-code-summary">查看修改后的 HTML 源码</summary>
+    <textarea id="cli-preview-code" readonly spellcheck="false" aria-label="修改后的 HTML 源码"></textarea>
+  </details>
+  <div class="cli-preview-refine">
+    <div class="cli-preview-refine-head">
+      <span>效果不理想？直接输入追改意见继续优化（无需退出重标）</span>
+      <span style="font-weight:400;color:var(--ui-muted)">支持补充“所有平台底色都要统一、去掉旧颜色/旧状态”等具体要求</span>
+    </div>
+    <div class="cli-preview-refine-row">
+      <textarea id="cli-preview-refine-input" placeholder="例如：所有涉及到平台的部分都要按三色统一改底色，去掉旧的深绿和橘黄，内部子模块用白底，图例只保留3种状态并核对数量…"></textarea>
+      <div class="cli-preview-refine-btns">
+        <button type="button" id="cli-preview-refine-after" class="primary" title="在右侧当前预览代码的基础上继续追改">基于预览追改</button>
+        <button type="button" id="cli-preview-refine-before" title="放弃右侧预览，基于原页重新按追改意见生成">基于原页重改</button>
+      </div>
+    </div>
+  </div>
+  <div class="cli-preview-refine">
+    <div class="cli-preview-refine-head">
+      <span>本次修改评分（用于后续优化提示词）</span>
+      <span id="cli-preview-intent-tag" style="font-weight:400;color:var(--ui-muted)"></span>
+    </div>
+    <div class="cli-preview-refine-row">
+      <div id="cli-preview-rating" style="display:flex;gap:4px;align-items:center;flex:none">
+        <button type="button" data-rate="1">1</button>
+        <button type="button" data-rate="2">2</button>
+        <button type="button" data-rate="3">3</button>
+        <button type="button" data-rate="4">4</button>
+        <button type="button" data-rate="5">5</button>
+      </div>
+      <textarea id="cli-preview-rating-note" placeholder="哪里没改对？例如：只删了第一句，第二句还在；字号没变大；颜色被顺手改了"></textarea>
+    </div>
+  </div>
+  <div class="dialog-actions">
+    <span id="cli-preview-status" role="status">确认应用后仍可按 Ctrl+Z 撤销。</span>
+    <button type="button" id="cli-preview-copy">复制新源码</button>
+    <button type="button" id="cli-preview-discard">放弃本次修改</button>
+    <button type="button" id="cli-preview-apply" class="primary">确认应用到当前页</button>
+  </div>
+</dialog>
+<dialog id="cli-mcp-instruction-dialog" aria-labelledby="cli-mcp-instruction-heading">
+  <h2 id="cli-mcp-instruction-heading">请复制这段指令到 WorkBuddy 客户端</h2>
+  <p class="cli-preview-meta">浏览器拒绝了自动写入剪贴板。请全选下方文字复制（Ctrl+C），切到 WorkBuddy 客户端粘贴回车。</p>
+  <textarea id="cli-mcp-instruction-text" readonly style="width:100%;height:180px;font:12px Consolas,monospace"></textarea>
+  <div class="dialog-actions">
+    <span id="cli-mcp-instruction-status" role="status"></span>
+    <button type="button" id="cli-mcp-instruction-copy">复制</button>
+    <button type="button" id="cli-mcp-instruction-close" class="primary">关闭</button>
+  </div>
+</dialog>
+<dialog id="ai-prompt-optimize-dialog" aria-labelledby="ai-prompt-optimize-heading">
+  <h2 id="ai-prompt-optimize-heading">发送前提示词优化</h2>
+  <p id="ai-prompt-optimize-meta" class="cli-preview-meta"></p>
+  <label style="display:grid;gap:4px;font-size:13px;margin-top:8px">识别到的修改意图（可手动改判）
+    <select id="ai-prompt-intent">
+      <option value="text">文本精简 / 改写 / 字号</option>
+      <option value="color">配色 / 状态色</option>
+      <option value="layout">排版 / 移动 / 缩放</option>
+      <option value="structure">结构增删</option>
+      <option value="general">通用</option>
+    </select>
+  </label>
+  <label style="display:grid;gap:4px;font-size:13px;margin-top:8px">你的原始批注
+    <textarea id="ai-prompt-raw" readonly style="height:90px"></textarea>
+  </label>
+  <label style="display:grid;gap:4px;font-size:13px;margin-top:8px">优化后的提示词（可直接编辑后发送）
+    <textarea id="ai-prompt-final" style="height:260px"></textarea>
+  </label>
+  <div class="dialog-actions">
+    <span id="ai-prompt-optimize-status" role="status"></span>
+    <button type="button" id="ai-prompt-cancel">取消</button>
+    <button type="button" id="ai-prompt-send" class="primary">确认发送</button>
+  </div>
+</dialog>
+<dialog id="ai-history-dialog" aria-labelledby="ai-history-heading">
+  <h2 id="ai-history-heading">AI 修改记录（待办与历史）</h2>
+  <div class="dialog-actions" style="justify-content:space-between">
+    <span id="ai-history-status" role="status"></span>
+    <span>
+      <button type="button" id="ai-history-refresh">刷新</button>
+      <button type="button" id="ai-record-copy" title="复制给 WorkBuddy 客户端的那句指令">复制「处理待办」指令</button>
+      <button type="button" id="ai-history-export">导出全部记录</button>
+      <button type="button" id="ai-history-close">关闭</button>
+    </span>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:12px;margin-top:10px">
+    <div style="min-width:0">
+      <p style="margin:0 0 4px;font-size:12px;color:var(--ui-muted)">进行中（已交给 AI 客户端）</p>
+      <ul id="ai-queue-list" style="list-style:none;margin:0 0 10px;padding:0;max-height:24dvh;overflow:auto"></ul>
+      <p style="margin:0 0 4px;font-size:12px;color:var(--ui-muted)">历史记录（可评分 / 回滚）</p>
+      <ul id="ai-history-list" style="list-style:none;margin:0;padding:0;max-height:34dvh;overflow:auto"></ul>
+    </div>
+    <div style="min-width:0">
+      <p id="ai-history-detail-meta" class="cli-preview-meta">选择左侧一条记录查看前后对比。</p>
+      <div class="cli-preview-grid">
+        <div class="cli-preview-col">
+          <div class="cli-preview-label"><span>修改前</span><span class="tag-before">原画面</span></div>
+          <div id="ai-history-before" class="cli-preview-stage"></div>
+        </div>
+        <div class="cli-preview-col">
+          <div class="cli-preview-label"><span>修改后</span><span class="tag-after">历史版本</span></div>
+          <div id="ai-history-after" class="cli-preview-stage is-after"></div>
+        </div>
+      </div>
+      <details class="cli-preview-details">
+        <summary>查看批注、提示词与评分备注</summary>
+        <textarea id="ai-history-prompt" readonly style="height:170px"></textarea>
+      </details>
+      <div class="dialog-actions">
+        <span id="ai-history-detail-status" role="status"></span>
+        <button type="button" id="ai-history-rollback">回滚到修改前</button>
+        <button type="button" id="ai-history-reapply">恢复修改后</button>
+        <button type="button" id="ai-history-delete">删除记录</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="master-dialog" aria-labelledby="master-heading">
+  <h2 id="master-heading">当前页母版</h2>
+  <section class="master-segment"><h2>可编辑内容</h2><p id="master-scope-label" class="master-muted"></p>
+    <p id="master-anchor-label" class="master-muted"></p><div class="master-actions">
+      <button id="master-keep-region" type="button">记住当前框选边界</button><button id="master-all" type="button">恢复整页可编辑</button>
+    </div>
+  </section>
+  <section class="master-segment"><h2>风格取样</h2><div class="master-actions">
+    <button data-action="template-styles" type="button">查看自动识别的模板</button>
+    <select id="master-role" aria-label="样式用途"><option>标题</option><option>标题图标</option><option>正文</option><option>框体</option><option>连接线</option><option>颜色渐变</option><option>页眉</option><option>页脚</option><option>背景</option></select>
+    <button id="master-sample" type="button">从当前元素采样</button></div><ul id="master-samples" class="master-list"></ul>
+  </section>
+  <section class="master-segment"><h2>版式变体</h2><p id="master-group-label" class="master-muted"></p><div class="master-actions">
+    <button id="master-card-group" type="button">识别当前元素所在卡片组</button>
+    <select id="master-variant-kind" aria-label="生成版式"><option value="five">五卡片</option><option value="twoRows">两行布局</option><option value="split">拆成两页</option></select>
+    <button id="master-preview-layout" type="button">生成版式预览</button><button id="master-approve-layout" class="primary" type="button" disabled>批准此版式</button></div>
+    <div id="master-stage" class="master-stage" hidden></div><div id="master-stage-two" class="master-stage" hidden></div><ul id="master-approved" class="master-list"></ul>
+  </section>
+  <div class="dialog-actions"><span id="master-status" role="status"></span><button id="master-close" type="button">完成</button></div>
+</dialog>
+<dialog id="template-style-dialog" aria-labelledby="template-style-heading">
+  <h2 id="template-style-heading">从页面识别模板</h2>
+  <div class="template-style-tools"><label>来源 <select id="template-style-source"></select></label><button id="template-style-refresh" type="button">重新识别</button></div>
+  <p id="template-style-status" class="master-muted" role="status"></p>
+  <div id="template-style-content"></div>
+  <div class="template-style-tools" id="template-title-settings" hidden>
+    <label>标准标题图标 <select id="template-title-icon"></select></label><img id="template-title-preview" alt="">
+    <label>X <input class="template-align-input" id="template-icon-x" type="number" min="-1280" max="1280" step="0.1"></label>
+    <label>Y <input class="template-align-input" id="template-icon-y" type="number" min="-720" max="720" step="0.1"></label>
+    <label>宽 <input class="template-align-input" id="template-icon-w" type="number" min="1" max="256" step="0.1"></label>
+    <label>高 <input class="template-align-input" id="template-icon-h" type="number" min="1" max="256" step="0.1"></label>
+  </div>
+  <div class="template-style-tools"><label>模板名称 <input id="template-style-name" maxlength="80"></label>
+    <button id="template-style-save" type="button" disabled>保存到模板库</button><button id="template-style-delete" type="button" hidden>删除此模板</button>
+    <button id="template-align-current" type="button" disabled>用此模板检查当前页</button></div>
+  <form method="dialog" class="dialog-actions"><button>完成</button></form>
+</dialog>
+<dialog id="decIcons" class="mediaDialog">
+  <div class="mediaHead"><h2>东方蓝图标库</h2><button data-dismiss aria-label="关闭图标库">×</button></div>
+  <div class="mediaBlock"><input type="search" id="decSearch" placeholder="搜索名称或编号" aria-label="搜索图标"><label>颜色 <input type="color" id="decTint" value="#003990"></label><span id="decCount"></span></div>
+  <div id="decGallery"></div>
+</dialog>
+<dialog id="style-blueprint-dialog" aria-labelledby="bp-heading">
+  <div class="bp-title-row"><h2 id="bp-heading">页面模板</h2>
+    <button type="button" id="bp-close" aria-label="关闭模板面板" title="关闭模板面板">×</button>
+  </div>
+  <div class="bp-picker"><select id="bp-preset-select" aria-label="选择风格包"></select><button type="button" id="bp-import-json-btn" class="primary" title="支持直接导入独立 HTML 模板文件（含内嵌 Prompt/母版页）或标准 JSON 蓝图">导入模板</button></div>
+  <div class="bp-tabs" role="group" aria-label="模板设置">
+    <button type="button" data-bp-tab="library" aria-pressed="true">模板管理</button>
+    <button type="button" data-bp-tab="whitespace" aria-pressed="false">布局留白</button>
+    <button type="button" data-bp-tab="palette" aria-pressed="false">字体配色</button>
+    <button type="button" data-bp-tab="lists" aria-pressed="false">列表组件</button>
+    <button type="button" data-bp-tab="masters" aria-pressed="false">母版页面</button>
+    <button type="button" data-bp-tab="extensions" aria-pressed="false">自定义元素</button>
+    <button type="button" data-bp-tab="clone" aria-pressed="false">AI 克隆</button>
+    <button type="button" data-bp-tab="json" aria-pressed="false">导出与源码</button>
+  </div>
+  <div class="bp-body">
+    <section class="bp-pane" data-bp-pane="library">
+      <div class="bp-section">
+        <h3>模板信息</h3>
+        <div class="bp-grid">
+          <label>风格包名称<input id="bp-meta-name" type="text" placeholder="例如：示例简约汇报风格"></label>
+          <label>参考来源 PPT<input id="bp-meta-source" type="text" placeholder="例如：推动平台从“建起来”向“用起来”转变.png"></label>
+          <label>适用场景 / 用途标签<input id="bp-meta-usage" type="text" placeholder="例如：演示领导汇报"></label>
+          <label>风格关键词（逗号分隔）<input id="bp-meta-tags" type="text" placeholder="演示领导汇报, 科技蓝渐变横幅, 严格字数控制"></label>
+        </div>
+      </div>
+      <div class="bp-section"><h3>本地模板库</h3>
+      <div class="bp-topbar-controls"><button type="button" id="bp-save-local">保存风格包</button><button type="button" id="bp-delete-local" class="danger" hidden>删除</button></div>
+      <p class="bp-hint">可导入 HTML 或 JSON 模板。保存后可从上方列表再次选择。</p></div>
+      <div class="bp-section"><h3>母版与背景</h3>
+      <div class="bp-topbar-controls"><button type="button" data-media="master">管理背景图</button>
+      <button type="button" data-media="ppt">从 PPTX 识别母版</button></div></div>
+      <input type="file" id="bp-import-file" accept=".html,.htm,.json,text/html,application/json" hidden>
+      <input type="file" id="bp-bg-file-input" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" hidden>
+
+    </section>
+    <section class="bp-pane" data-bp-pane="whitespace" hidden>
+      <div class="bp-section">
+        <h3>留白档位预设 &amp; 实时渲染预览</h3>
+        <div class="bp-ws-tiers" role="group" aria-label="内置留白档位">
+          <button type="button" class="bp-ws-tier-btn" data-ws-tier="compact" aria-pressed="false">紧凑数据型</button>
+          <button type="button" class="bp-ws-tier-btn" data-ws-tier="standard" aria-pressed="true">标准汇报型</button>
+          <button type="button" class="bp-ws-tier-btn" data-ws-tier="executive" aria-pressed="false">高管呼吸感</button>
+          <button type="button" class="bp-ws-tier-btn" data-ws-tier="minimal" aria-pressed="false">极简发布会</button>
+        </div>
+        <div class="bp-ws-preview-card">
+          <div class="bp-ws-meter-bar">
+            <span id="bp-ws-meter-text">安全边距 64/64/82/64px · 列距 22px · 卡片内边距 18px</span>
+            <span id="bp-ws-meter-pill" class="bp-ws-meter-pill">均衡舒适 · 留白 28%</span>
+          </div>
+          <div class="bp-ws-stage-wrap" id="bp-ws-stage-wrap">
+            <div class="bp-ws-stage-inner" id="bp-ws-stage-inner"></div>
+          </div>
+        </div>
+        <div class="bp-grid">
+          <label>上安全边距 (px)<input id="bp-margin-top" type="number" min="12" max="120"></label>
+          <label>右安全边距 (px)<input id="bp-margin-right" type="number" min="16" max="160"></label>
+          <label>下安全边距 (px)<input id="bp-margin-bottom" type="number" min="12" max="120"></label>
+          <label>左安全边距 (px)<input id="bp-margin-left" type="number" min="16" max="160"></label>
+          <label>网格列间距 (px)<input id="bp-grid-gap" type="number" min="8" max="64"></label>
+          <label>正文最小字号 (px)<input id="bp-ws-min-body" type="number" min="14" max="36"></label>
+          <label>正文字间距 (em)<input id="bp-ws-body-ls" type="number" min="0" max="0.3" step="0.01"></label>
+          <label>标题字间距 (em)<input id="bp-ws-title-ls" type="number" min="0" max="0.3" step="0.01"></label>
+          <label>正文行高倍数<input id="bp-ws-line-height" type="number" min="1.2" max="2.4" step="0.05"></label>
+          <label>段落间距 (px)<input id="bp-ws-para-gap" type="number" min="4" max="40"></label>
+          <label>卡片内边距 (px)<input id="bp-ws-card-pad" type="number" min="8" max="40"></label>
+          <label>目标留白率 (0.1~0.6)<input id="bp-ws-blank-ratio" type="number" min="0.1" max="0.6" step="0.05"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Palette & Typography -->
+    <section class="bp-pane" data-bp-pane="palette" hidden>
+      <div class="bp-section">
+        <h3>配色体系（Design Tokens）</h3>
+        <div class="bp-grid" id="bp-colors-grid"></div>
+      </div>
+      <div class="bp-section">
+        <h3>字体与各级字号</h3>
+        <div class="bp-grid">
+          <label>主字体栈<input id="bp-font-family" type="text"></label>
+          <label>数字字体栈<input id="bp-num-font" type="text"></label>
+          <label>封面主标题 (px)<input id="bp-size-cover" type="number" min="28" max="96"></label>
+          <label>章节页标题 (px)<input id="bp-size-section" type="number" min="24" max="80"></label>
+          <label>内页一级标题 (px)<input id="bp-size-title" type="number" min="18" max="60"></label>
+          <label>页首主题句 (px)<input id="bp-size-summary" type="number" min="14" max="36"></label>
+          <label>卡片标题 (px)<input id="bp-size-card" type="number" min="14" max="36"></label>
+          <label>正文字号 (px)<input id="bp-size-body" type="number" min="12" max="32"></label>
+          <label>表格字号 (px)<input id="bp-size-table" type="number" min="11" max="24"></label>
+          <label>图注/页脚字号 (px)<input id="bp-size-caption" type="number" min="10" max="20"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Ordered/Unordered Lists & Components -->
+    <section class="bp-pane" data-bp-pane="lists" hidden>
+      <div class="bp-section">
+        <h3>有序序号 &amp; 无序序号规范</h3>
+        <div class="bp-grid">
+          <label>有序序号样式
+            <select id="bp-ol-style">
+              <option value="circle-badge">圆形徽章（1 / 2 / 3）</option>
+              <option value="pill-num">胶囊数字（01 / 02）</option>
+              <option value="square-badge">圆角方块（1 / 2）</option>
+              <option value="chinese">中文序号（一、二、）</option>
+              <option value="decimal">纯数字（1. 2.）</option>
+            </select>
+          </label>
+          <label>有序序号尺寸 (px)<input id="bp-ol-size" type="number" min="16" max="44"></label>
+          <label>有序列表项间距 (px)<input id="bp-ol-spacing" type="number" min="6" max="36"></label>
+          <label>无序序号样式
+            <select id="bp-ul-style">
+              <option value="dot">实心圆点（●）</option>
+              <option value="diamond">棱形符号（◆）</option>
+              <option value="bar">竖向短条（▮）</option>
+              <option value="arrow">箭头符号（▸）</option>
+              <option value="hollow-square">空心方框（▢）</option>
+              <option value="check">勾选符号（✓）</option>
+              <option value="custom">自定义符号</option>
+            </select>
+          </label>
+          <label>自定义无序符号<input id="bp-ul-custom" type="text" maxlength="6" placeholder="如 ❖"></label>
+          <label>无序列表项间距 (px)<input id="bp-ul-spacing" type="number" min="6" max="36"></label>
+        </div>
+      </div>
+      <div class="bp-section">
+        <h3>表格、图片与卡片组件格式</h3>
+        <div class="bp-grid">
+          <label>表格边框风格
+            <select id="bp-table-border">
+              <option value="horizontal">极简横线（推荐高留白）</option>
+              <option value="grid">完整网格线（grid）</option>
+              <option value="full">完整网格线（full）</option>
+              <option value="minimal">无边框色块分隔</option>
+            </select>
+          </label>
+          <label>表格内边距上下 (px)<input id="bp-table-py" type="number" min="4" max="24"></label>
+          <label>图片展示框风格
+            <select id="bp-img-frame">
+              <option value="clean-shadow">清爽白边 + 轻阴影</option>
+              <option value="paper-doc">公文纸张卡片</option>
+              <option value="dark-screen">深色科技大屏框</option>
+              <option value="borderless">无框纯图留白</option>
+            </select>
+          </label>
+          <label>图片圆角 (px)<input id="bp-img-radius" type="number" min="0" max="24"></label>
+          <label>卡片容器风格
+            <select id="bp-card-style">
+              <option value="left-accent">左侧色条 + 极浅底</option>
+              <option value="top-accent">顶部色条 + 描边</option>
+              <option value="outlined-rounded">大圆角蓝描边（outlined-rounded）</option>
+              <option value="flat">无边框纯色块</option>
+              <option value="outline-soft">细描边白底</option>
+            </select>
+          </label>
+          <label>卡片圆角 (px)<input id="bp-card-radius" type="number" min="0" max="24"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Fixed Elements & Page Masters -->
+    <section class="bp-pane" data-bp-pane="masters" hidden>
+      <div class="bp-section">
+        <h3>固定元素（页眉 / 页脚 / 标题装饰）</h3>
+        <div class="bp-grid">
+          <label>页眉标识文字<input id="bp-fixed-logo" type="text" placeholder="品牌/部门名称（可空）"></label>
+          <label>标题前装饰样式
+            <select id="bp-fixed-accent">
+              <option value="gradient-banner">科技蓝渐变通栏（默认）</option>
+              <option value="bar">竖条色块</option>
+              <option value="dot">圆点徽标</option>
+              <option value="underline">标题下方短线</option>
+              <option value="none">无装饰（纯字）</option>
+            </select>
+          </label>
+          <label>页脚固定文字<input id="bp-fixed-footer" type="text" placeholder="汇报名称或机密标注"></label>
+          <label>页码格式
+            <select id="bp-fixed-page-style">
+              <option value="01">两位数字（01）</option>
+              <option value="1/N">分数页码（1 / 12）</option>
+              <option value="P1">字母前缀（P1）</option>
+              <option value="none">隐藏页码</option>
+            </select>
+          </label>
+          <label>封面页背景模式
+            <select id="bp-cover-bg">
+              <option value="gradient-tech-blue">示例集团科技蓝渐变</option>
+              <option value="gradient">深色品牌渐变</option>
+              <option value="light-airy">浅色高留白</option>
+              <option value="solid-dark">纯深色背景</option>
+            </select>
+          </label>
+          <label>默认内容页版式
+            <select id="bp-content-layout">
+              <option value="banner-four-pillars">渐变通栏 + 四柱圆角行动卡（默认）</option>
+              <option value="airy-points">大字宽距要点 + KPI</option>
+              <option value="two-col-list-table">左序号要点 + 右数据表</option>
+              <option value="list-and-image">左说明 + 右图片框</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="bp-section">
+        <h3>一键按当前风格生成标准页面</h3>
+        <p class="bp-hint">生成的页面将直接插入到左侧幻灯片列表中，完整继承上述留白、字号、字距、配色、序号与固定元素规范。</p>
+        <div class="bp-master-bar">
+          <button type="button" class="primary" data-bp-create="cover">＋ 生成封面页</button>
+          <button type="button" class="primary" data-bp-create="toc">＋ 生成目录页</button>
+          <button type="button" class="primary" data-bp-create="divider">＋ 生成章节过渡页</button>
+          <button type="button" class="primary" data-bp-create="content">＋ 生成标准内容页</button>
+          <button type="button" class="primary" data-bp-create="ending">＋ 生成封底页</button>
+        </div>
+      </div>
+      <div class="bp-section">
+        <div class="bp-custom-head">
+          <h3>母版背景图控制（路径 A：轻量 SVG 占位 ⇄ 高清原图一键替换）</h3>
+          <div class="bp-topbar-controls">
+            <label class="bp-export-opt" title="同步底图时自动将错位内容吸附到 5 类母版 SVG 的安全区（可 Ctrl+Z 撤销）"><input type="checkbox" id="bp-auto-reflow-bg" checked> 自动吸附安全区</label>
+            <button type="button" id="bp-sync-bg-to-deck" title="将下方已替换的高清背景图按页型（封面/目录/章节/内容/封底）一键同步到当前已打开的所有幻灯片">同步背景到已打开页面</button>
+            <button type="button" id="bp-reset-all-bg">全部还原为轻量占位</button>
+          </div>
+        </div>
+        <p class="bp-hint">支持为 5 类母版分别上传高清 SVG / PNG / JPG 底图（解决低分辨率模糊问题），同时导出给网页端 AI 时可保持轻量 SVG 占位防截断。</p>
+        <div id="bp-bg-grid" class="bp-bg-grid"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Custom Elements & Extensions -->
+    <section class="bp-pane" data-bp-pane="extensions" hidden>
+      <div class="bp-section">
+        <div class="bp-custom-head">
+          <h3>单独补充元素（高扩展性 · 兼容任意 PPT 特有组件）</h3>
+          <button type="button" id="bp-add-custom" class="primary">＋ 新增补充元素</button>
+        </div>
+        <p class="bp-hint">可将目标 PPT 中的特殊元素（如红头文件头、时间轴、徽章标签、双栏对比条）单独沉淀在此，并一键插入当前页。</p>
+        <div id="bp-custom-list" class="bp-custom-list"></div>
+      </div>
+      <div class="bp-section">
+        <h3>扩展 CSS 变量（extraTokens）与自由补充样式（customCss）</h3>
+        <div class="bp-grid">
+          <label class="bp-field">extraTokens（JSON 对象，如 {"--tag-bg":"#EEF"}）
+            <textarea id="bp-extra-tokens" rows="3" spellcheck="false"></textarea>
+          </label>
+          <label class="bp-field">customCss（自由补充 CSS，随风格注入页面）
+            <textarea id="bp-custom-css" rows="3" spellcheck="false" placeholder="/* 可写任意补充选择器样式 */"></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 6: Standard JSON -->
+    <section class="bp-pane" data-bp-pane="clone" hidden>
+      <div class="bp-section"><h3>生成规则</h3><div class="bp-topbar-controls"><button type="button" class="strict-clone-toggle" data-strict-clone-toggle aria-pressed="true" title="开启后，后续大纲、素材与 AI 生成将强制按所选模板母版源码 Clone 推进，禁止自创版式"><span class="strict-clone-dot"></span><span data-strict-clone-label>锁定母版</span></button>
+      <button type="button" id="bp-copy-agent-prompt" title="复制当前模板的完整配套 Agent Prompt（含克隆铁律、母版规范与 Design Tokens）">复制提示词</button></div></div>
+      <div class="strict-clone-box" id="bp-strict-clone-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:13px;color:var(--ui-accent-hover)">大纲与素材</strong>
+          <button type="button" id="bp-copy-clone-pack" class="primary" style="padding:4px 11px;font-size:12px">复制 AI 任务包</button>
+        </div>
+        <textarea id="bp-clone-outline" placeholder="在此粘贴汇报大纲、页数规划或核心要求（开启「严格遵照模板克隆」后将自动绑定当前模板的轻量母版骨架、锁定装饰铁律与字数红线）…"></textarea>
+        <div id="bp-clone-dropzone" class="strict-clone-dropzone">拖拽大纲 / 素材文件到此处，或点击选择（.md / .txt / .json / .csv / .html）</div>
+        <input type="file" id="bp-clone-file-input" multiple hidden>
+        <div id="bp-clone-materials-list" style="font-size:11.5px;color:var(--ui-muted)">尚未拖入素材文件（支持 .md / .txt / .json / .csv / .html）。</div>
+      </div>
+    </section>
+    <section class="bp-pane" data-bp-pane="json" hidden>
+      <div class="bp-section"><h3>导出模板</h3><div class="bp-topbar-controls"><button type="button" id="bp-export-json-btn">导出 JSON</button><button type="button" id="bp-export-html-tpl" title="将当前模板连同三锚点注入提示词导出为独立可放映/可导入的 HTML 模板">导出模板 HTML</button>
+      <label class="bp-export-opt" title="勾选后导出时自动用轻量 SVG 占位替代大体积 Base64 背景，适合发给网页端 AI 防止截断">
+        <input type="checkbox" id="bp-export-lightweight" checked> 导出轻量占位版
+      </label></div></div>
+      <div class="bp-section">
+        <div class="bp-custom-head">
+          <h3>模板库标准 JSON 报文（Schema v2.0.0）</h3>
+          <div class="bp-topbar-controls">
+            <button type="button" id="bp-copy-json">复制 JSON</button>
+            <button type="button" id="bp-apply-json" class="primary">从 JSON 应用到表单</button>
+          </div>
+        </div>
+        <textarea id="bp-json-editor" class="bp-json-box" spellcheck="false" aria-label="模板库标准 JSON 报文"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <div class="bp-footer"><p id="bp-status" role="status"></p>
+    <div class="bp-footer-actions"><label class="bp-export-opt" style="padding:3px 8px;border:1px solid var(--ui-accent-border);border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-accent-hover);font-weight:600" title="勾选后调整留白、字距、行高或配色时，左侧当前页面立即同步变化（支持 Ctrl+Z 撤销）">
+        <input type="checkbox" id="bp-live-sync-canvas" checked> 实时同步
+      </label><button type="button" id="bp-create-full-deck">生成全套样板</button><button class="primary" type="button" id="bp-apply-current">应用到当前页</button></div>
+  </div>
+</dialog>
+<dialog id="ai-template-dialog" aria-labelledby="ai-template-heading">
+  <h2 id="ai-template-heading">选择页面模板</h2>
+  <form id="ai-template-form" method="dialog">
+    <label>模板<select id="ai-template-preset"><option value="report">商务汇报</option><option value="technical">技术说明</option><option value="minimal">简洁留白</option></select></label>
+    <div class="ai-template-grid">
+      <label>字体<input name="font" list="ai-template-fonts" maxlength="80" required><datalist id="ai-template-fonts"><option value="Microsoft YaHei"><option value="SimHei"><option value="Arial"><option value="Georgia"></datalist></label>
+      <label>一级标题 px<input name="h1" type="number" min="16" max="96" required></label>
+      <label>二级标题 px<input name="h2" type="number" min="12" max="72" required></label>
+      <label>三级标题 px<input name="h3" type="number" min="10" max="60" required></label>
+      <label>正文字号 px<input name="body" type="number" min="10" max="48" required></label>
+      <label>行间距倍数<input name="line" type="number" min="1" max="2.5" step="0.05" required></label>
+      <label>页面留白 px<input name="padding" type="number" min="0" max="96" required></label>
+      <label>主色<input name="primary" type="color"></label><label>辅色<input name="accent" type="color"></label>
+      <label>背景色<input name="background" type="color"></label><label>文字色<input name="ink" type="color"></label>
+      <label>图标库<select name="icons"><option value="basic">内置常用图标</option><option value="source">使用识别到的图标</option><option value="none">关闭</option></select></label>
+    </div>
+    <p id="ai-template-status" class="master-muted" role="status"></p>
+    <div class="dialog-actions"><button value="cancel" formnovalidate>取消</button><button value="apply" class="primary">使用此模板</button></div>
+  </form>
+</dialog>
+<dialog id="source-dialog" aria-labelledby="source-title">
+  <div class="source-heading"><h2 id="source-title">当前页 HTML 源码</h2><button type="button" id="format-source">格式化源码</button></div>
+  <div class="source-editor"><div class="source-gutter" aria-hidden="true"><pre id="source-line-numbers"></pre></div><textarea id="source-code" aria-label="当前页 HTML 源码" wrap="off" spellcheck="false"></textarea></div>
+  <form method="dialog" class="dialog-actions"><span id="source-message" role="status"></span><button value="cancel">取消</button><button class="primary" type="button" id="apply-source">应用源码</button></form>
+</dialog>
+<dialog id="rich-dialog" aria-labelledby="rich-title">
+  <h2 id="rich-title">编辑 SVG 标签</h2><textarea id="svg-text" aria-label="SVG 标签文字"></textarea>
+  <form method="dialog" class="dialog-actions"><button value="cancel">取消</button><button class="primary" type="button" id="rich-apply">应用文字</button></form>
+</dialog>
+<dialog id="ppt-import-dialog" aria-labelledby="ppt-import-title">
+  <h2 id="ppt-import-title">选择 PowerPoint 页面</h2>
+  <form method="dialog">
+    <div class="ppt-page-toolbar"><button type="button" id="ppt-select-all">全选</button><span id="ppt-selection-count"></span></div>
+    <ol class="ppt-pages" id="ppt-pages"></ol>
+    <fieldset class="ppt-import-mode"><legend>导入方式</legend>
+      <label><input type="radio" name="ppt-mode" value="image" checked> 整页图片</label>
+      <label><input type="radio" name="ppt-mode" value="html"> 可编辑 HTML</label>
+    </fieldset>
+    <div class="dialog-actions"><button value="cancel">取消</button><button class="primary" id="ppt-confirm" value="import" disabled>导入选中页</button></div>
+  </form>
+</dialog>
+<dialog id="ppt-launch-help" aria-labelledby="ppt-launch-title">
+  <h2 id="ppt-launch-title">从桌面启动 PPT 导入</h2>
+  <p>双击桌面「HTML 页面编排（PPT 导入导出）」，在新打开的页面里重新选择 PPTX。该入口会启动本机转换服务，支持按页导入整页图片或可编辑 HTML。</p>
+  <form method="dialog" class="dialog-actions"><button class="primary">知道了</button></form>
+</dialog>
+<dialog id="export-selection-dialog" aria-labelledby="export-selection-title">
+  <h2 id="export-selection-title">导出选中页</h2>
+  <p id="export-selection-summary"></p>
+  <form method="dialog" class="dialog-actions">
+    <button value="cancel">取消</button><button value="html">导出 HTML</button><button class="primary" value="pptx">导出可编辑 PPTX</button>
+  </form>
+</dialog>
+<dialog id="wf-media-preview-dialog" aria-labelledby="wf-preview-heading">
+  <div class="wf-dlg-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div>
+      <h2 id="wf-preview-heading">文件直观预览</h2>
+      <p id="wf-preview-meta" class="bp-hint" style="margin-top:2px"></p>
+    </div>
+    <div class="wf-bar-actions">
+      <button type="button" id="wf-preview-extract-brief" hidden>本机提取到步骤 1 目标</button>
+      <button type="button" id="wf-preview-close" class="primary">关闭预览</button>
+    </div>
+  </div>
+  <div id="wf-preview-stage" class="wf-preview-stage"></div>
+</dialog>
+<dialog id="wf-kb-dialog" aria-labelledby="wf-kb-heading">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div>
+      <h2 id="wf-kb-heading">本地知识库接入中心</h2>
+      <p id="wf-kb-status" class="bp-hint" role="status">支持导入本地提取的知识库文件夹、JSON 索引或直连本地服务接口，一键引入为案例、素材或权威口径。</p>
+    </div>
+    <div class="wf-bar-actions">
+      <button type="button" id="wf-kb-pick-dir" class="primary" title="选择本机知识库文件夹批量索引 Markdown / TXT / JSON / HTML / PDF / PPTX">接入本地目录</button>
+      <button type="button" id="wf-kb-pick-json" title="导入本地提取生成的知识库 JSON 清单">导入 KB JSON</button>
+      <button type="button" id="wf-kb-close">关闭</button>
+    </div>
+    <input type="file" id="wf-kb-dir-input" webkitdirectory multiple hidden>
+    <input type="file" id="wf-kb-json-input" accept=".json,application/json" hidden>
+  </div>
+  <div class="wf-kb-toolbar">
+    <input id="wf-kb-search" type="text" placeholder="按关键词检索知识库（标题 / 摘要 / 指标 / 标签）…">
+    <select id="wf-kb-cat" aria-label="知识库分类">
+      <option value="all">全部分类</option>
+      <option value="case">过往案例</option>
+      <option value="metric">数据口径</option>
+      <option value="tech">技术文档</option>
+      <option value="visual">图表/视觉素材</option>
+    </select>
+    <input id="wf-kb-endpoint" type="text" value="http://127.0.0.1:18765/knowledge-base" style="max-width:250px" title="本地知识库 HTTP 接口地址">
+    <button type="button" id="wf-kb-fetch-local">拉取本地服务</button>
+  </div>
+  <div id="wf-kb-grid" class="wf-kb-grid"></div>
+</dialog>
+<dialog id="image-paste-dialog" aria-labelledby="image-paste-title">
+  <h2 id="image-paste-title">粘贴图片以替换</h2>
+  <p style="margin:12px 0">按 Ctrl+V 或 ⌘+V 粘贴剪贴板图片。</p>
+  <input id="image-paste-target" type="text" aria-label="粘贴图片" placeholder="在此粘贴图片" autocomplete="off">
+  <form method="dialog" class="dialog-actions"><button>取消</button></form>
+</dialog>
+<script>
